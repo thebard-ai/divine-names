@@ -68,7 +68,8 @@ def parse_book(path, book):
 if __name__ == '__main__':
     d, out = sys.argv[1:3]
     vs = []
-    for b in ('Gen', 'Exod', 'Lev', 'Num', 'Deut', 'Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs', '1Chr', '2Chr'):
+    for b in ('Gen', 'Exod', 'Lev', 'Num', 'Deut', 'Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs',
+              'Ps', 'Prov', 'Job', 'Song', 'Ruth', 'Lam', 'Eccl', 'Esth', 'Dan', 'Ezra', 'Neh', '1Chr', '2Chr'):
         vs += parse_book(f'{d}/{b}.xml', b)
     json.dump(vs, open(out, 'w'), ensure_ascii=False)
     nw = sum(len(v['w']) for v in vs)

@@ -14,8 +14,11 @@ The frame is Rav Mordechai Breuer's שיטת הבחינות. There is no source 
 |---|---|---|
 | תורה | 5,853 | 2,300 |
 | יהושע to מלכים ב׳ | 4,318 | 1,771 |
+| כתובים, apart from דברי הימים | 6,299 | 1,923 |
 | דברי הימים | 1,765 | 764 |
-| **Total** | **11,936** | **4,835** |
+| **Total (24 books)** | **18,235** | **6,758** |
+
+נביאים אחרונים (ישעיהו to מלאכי) are not processed yet.
 
 Each name carries: its form (ה׳, אלהים, ה׳ אלהים, אל שדי and so on), who is speaking (narrator, the divine voice, Israel, outsiders, Adam to Noach), whether it is קודש, חול or disputed, and its grammatical role.
 
@@ -27,7 +30,7 @@ Each name carries: its form (ה׳, אלהים, ה׳ אלהים, אל שדי and 
 - **התגלויות**: each revelation, by person, with the name used.
 - **בריתות and ידיעה**: covenants, oaths and "knowing" statements, with the name used.
 - **Same phrase, two names**: one head word (ארון, מלאך, רוח, איש) with each name.
-- **בחינות side by side**: paired passages in the Torah, and דברי הימים beside שמואל and מלכים.
+- **בחינות side by side**: paired passages in the Torah, דברי הימים beside שמואל and מלכים, and twin passages (מזמור י״ד and נ״ג, שמואל ב׳ כ״ב and מזמור י״ח, and others).
 - **Theory tester**: build your own query and see the result against chance.
 - **Claims tested**: ten classical and new claims, each run as a test on eleven books.
 
@@ -62,8 +65,8 @@ Rebuild `site/data.json` from the source texts. This needs Python 3.9 or later a
 
 1. `parse.py` reads the Hebrew text with a lemma on every word.
 2. `groups.py` finds each divine name by lemma and joins compounds (ה׳ אלהי ישראל is one name, not two).
-3. `bhsa.py` and `align.py` attach each name in the Prophets and דברי הימים to its clause in the ETCBC database, which says whether the clause is narration or speech.
-4. `speak3.py` works out the speaker, using the hand-labelled speech introductions.
+3. `bhsa.py` and `align.py` attach each name in the Prophets and the narrative books of כתובים to its clause in the ETCBC database, which says whether the clause is narration or speech.
+4. `speak3.py` works out the speaker, using the hand-labelled speech introductions. In poetry the speaker is set by rule (`labels5.py`): a psalm belongs to the name in its heading.
 5. `build.py` assembles everything, runs the claims (`build_tests.py`) and the synoptic comparison (`synoptic.py`), and writes `site/data.json`.
 
 ## Where the hand work lives
@@ -76,6 +79,8 @@ These files are readings of the text, not computed results. They are the part mo
 | `labels2.py` | שמות כ״א to דברים: speakers by block, then corrected pasuk by pasuk |
 | `labels3.py` | יהושע to מלכים ב׳: 466 speech introductions, קודש/חול rulings, התגלויות, ברית and oath rows |
 | `labels4.py` | דברי הימים: 106 speech introductions and קודש/חול rulings |
+| `labels5.py` | The rest of כתובים: 101 speech introductions, the rules for poetry, and קודש/חול rulings (Aramaic included) |
+| `synoptic.py` (`TWINS`) | The hand list of twin passages |
 | `coding/t1*_codes.py` | Each divine act coded as help, harm, judgment or neither. The name was hidden and the order shuffled while coding |
 | `coding/t13*_codes.py` | Each אני / אנכי coded by who is speaking to whom |
 
@@ -85,8 +90,12 @@ Rulings on קודש and חול cite their source in a Hebrew note (for example �
 
 - Narrator versus speech in the Torah is hand-labelled. From יהושע on it comes from the ETCBC clause tags. The two methods agree on 1,596 of 1,603 names where they overlap (בראשית to במדבר).
 - Chapter, verse and פ/ס breaks follow the Leningrad Codex as published by the Open Scriptures Hebrew Bible. The פ/ס breaks differ in a few places from the Rambam's list.
-- התגלויות and בריתות are not curated for דברי הימים yet.
-- "Claims tested" runs on eleven books (תורה and יהושע to מלכים ב׳), not on דברי הימים.
+- התגלויות and בריתות are not curated for כתובים yet.
+- "Claims tested" runs on eleven books (תורה and יהושע to מלכים ב׳), not on כתובים.
+- תהלים has no פ/ס breaks in this edition, so each psalm is one unit.
+- Titles used as metaphors in תהלים (צור, מגן, רועה, מלך) are not counted as names.
+- איוב and his companions are classed as outsiders, and רות with Israel. Both are judgment calls; see the notes in `labels5.py`.
+- The first-person memoirs of עזרא, נחמיה and דניאל count as narration.
 - The synoptic pairing of דברי הימים with שמואל and מלכים is by rule (shared vocabulary), not by hand.
 
 ## Tests

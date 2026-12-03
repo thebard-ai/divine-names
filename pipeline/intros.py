@@ -5,7 +5,8 @@ import json, sys, collections
 sys.path.insert(0, PIPE)
 import align
 from groups import strip
-CODE = {'Josh': 'Jos', 'Judg': 'Jdg', '1Sam': '1S', '2Sam': '2S', '1Kgs': '1K', '2Kgs': '2K', '1Chr': '1C', '2Chr': '2C'}
+CODE = {'Josh': 'Jos', 'Judg': 'Jdg', '1Sam': '1S', '2Sam': '2S', '1Kgs': '1K', '2Kgs': '2K', '1Chr': '1C', '2Chr': '2C',
+        'Ruth': 'Ru', 'Dan': 'Da', 'Ezra': 'Ezr', 'Neh': 'Ne', 'Job': 'Job'}
 def table():
     vs, BV, cl = align.load()
     out = json.load(open(os.path.join(PIPE, 'align.json')))

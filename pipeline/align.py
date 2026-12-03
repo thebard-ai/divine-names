@@ -4,7 +4,8 @@ import os; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); P
 import json, sys, re, difflib, bisect
 sys.path.insert(0, PIPE)
 from groups import find_groups, strip, base
-NEW = {'1Chr': 'Chronica_I', '2Chr': 'Chronica_II', 'Josh': 'Josua', 'Judg': 'Judices', '1Sam': 'Samuel_I', '2Sam': 'Samuel_II', '1Kgs': 'Reges_I', '2Kgs': 'Reges_II',
+NEW = {'Ruth': 'Ruth', 'Dan': 'Daniel', 'Ezra': 'Esra', 'Neh': 'Nehemia', 'Job': 'Iob', 'Esth': 'Esther',
+       '1Chr': 'Chronica_I', '2Chr': 'Chronica_II', 'Josh': 'Josua', 'Judg': 'Judices', '1Sam': 'Samuel_I', '2Sam': 'Samuel_II', '1Kgs': 'Reges_I', '2Kgs': 'Reges_II',
        'Gen': 'Genesis', 'Exod': 'Exodus', 'Lev': 'Leviticus', 'Num': 'Numeri', 'Deut': 'Deuteronomium'}
 TR = dict(zip('>BGDHWZXVJKLMNS<PYQRFCT', 'אבגדהוזחטיכלמנסעפצקרששת'))
 FIN = str.maketrans('ךםןףץ', 'כמנפצ')
@@ -59,7 +60,7 @@ def run(vs, BV, cl, books):
 if __name__ == '__main__':
     import collections
     vs, BV, cl = load()
-    gs, out, bad = run(vs, BV, cl, ('Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs', '1Chr', '2Chr'))
+    gs, out, bad = run(vs, BV, cl, ('Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs', '1Chr', '2Chr', 'Ruth', 'Dan', 'Ezra', 'Neh', 'Job'))
     print('groups', len(out), 'unaligned', bad)
     print(collections.Counter(o['txt'] for o in out).most_common(40))
     q = [o for o in out if o['intro']]

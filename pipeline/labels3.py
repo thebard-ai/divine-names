@@ -428,10 +428,11 @@ ST = [('Jos5:14', 'אדני', 'C', 'human', 'אֲדֹנִי בחיריק: לשו
  ('2K19:37', 'אלהיו', 'C', 'gods', 'נסרך')]
 def intro_map():
     m = {}
-    import labels4
-    for ln in (INTRO.strip() + '\n' + labels4.INTRO.strip()).split('\n'):
+    import labels4, labels5
+    for ln in (INTRO.strip() + '\n' + labels4.INTRO.strip() + '\n' + labels5.INTRO.strip()).split('\n'):
         keys, lab = ln.split(' ', 1)
         if lab == 'G': lab = 'G:ה׳'
+        elif lab == 'N': lab = 'N:'
         elif not (lab.startswith('G:') or lab.startswith('U:')): lab = 'A:' + lab
         for k in keys.split(','):
             assert k not in m, k

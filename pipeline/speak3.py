@@ -30,6 +30,8 @@ def resolve():
             res[k] = ('N', '', 'n'); continue
         lab = IM[keys[o['intro']]]
         sc, sw = lab.split(':', 1)
+        if sc == 'N':
+            res[k] = ('N', '', 'n'); continue          # labelled by hand as narration after all
         how = 'q'
         T = o['txt']; qs = [j for j, ch in enumerate(T) if ch == 'Q']
         if sc != 'G' and len(qs) >= 2:
@@ -42,8 +44,18 @@ def resolve():
                 if kk >= 0 and cl[cids[kk]][0] == P and divine_formula(cids[kk]): inside = True
             if inside and not formula: sw = sw + ' בשם ה׳'; how = 'b'
         res[k] = (sc, sw, how)
-    import labels4
-    for key_, lab in list(labels3.VERSES.items()) + list(labels4.VERSES.items()):
+    import labels4, labels5
+    ref = lambda vi: (CODE.get(vs[vi]['b']), vs[vi]['c'], vs[vi]['v'])
+    for (vi, i), r in list(res.items()):               # איוב: a dialogue name without a tagged speaker takes the chapter's speaker
+        b, c, n = ref(vi)
+        if b == 'Job' and r[0] == 'N' and c in labels5.JOB_SPEAKER and (c, n) not in labels5.JOB_HEADERS:
+            res[(vi, i)] = tuple(labels5.JOB_SPEAKER[c].split(':', 1)) + ('c',)
+    for bk, c1, v1, c2, v2, lab in labels5.RANGES:
+        hit = [k for k in res if ref(k[0])[0] == bk and (c1, v1) <= ref(k[0])[1:] <= (c2, v2)]
+        assert hit, (bk, c1, v1)
+        for k in hit: res[k] = tuple(lab.split(':', 1)) + ('v',)
+    V5 = {k: v for k, v in labels5.VERSES.items() if not k.startswith('Ps')}      # psalm superscriptions are applied with the poetry
+    for key_, lab in list(labels3.VERSES.items()) + list(labels4.VERSES.items()) + list(V5.items()):
         hit = [(vi, i) for (vi, i) in res if CODE.get(vs[vi]['b']) and f"{CODE[vs[vi]['b']]}{vs[vi]['c']}:{vs[vi]['v']}" == key_]
         assert hit, key_
         hit.sort(); parts = lab.split(',')

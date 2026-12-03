@@ -54,7 +54,8 @@ if __name__ == '__main__':
     txt = node_feature('txt'); book = node_feature('book'); chap = node_feature('chapter'); verse = node_feature('verse')
     lex = node_feature('lex'); cons = node_feature('g_cons'); func = node_feature('function'); sp = node_feature('sp')
     typ = node_feature('typ')
-    WANT = ['Genesis','Exodus','Leviticus','Numeri','Deuteronomium','Josua','Judices','Samuel_I','Samuel_II','Reges_I','Reges_II','Chronica_I','Chronica_II']
+    WANT = ['Genesis','Exodus','Leviticus','Numeri','Deuteronomium','Josua','Judices','Samuel_I','Samuel_II','Reges_I','Reges_II','Chronica_I','Chronica_II',
+            'Ruth','Daniel','Esra','Nehemia','Iob','Esther']
     a, b = T['word']
     w2clause = {}; w2phrase = {}
     ca, cb = T['clause']

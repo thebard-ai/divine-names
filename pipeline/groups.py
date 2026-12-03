@@ -24,7 +24,9 @@ def find_groups(vs):
             span = 1
             nx2 = W[i + 2] if i + 2 < n else None
             def cstr(x): return x is not None and base(x['l']) == '430' and (x['suf'] or x['p'].endswith('c'))
-            if b == '3068' and nb == '6635':
+            if b == '3068' and nb == '430' and nx2 is not None and base(nx2['l']) == '6635':
+                cat = 'YHVH_TZEVAOT'; span = 3                           # ה׳ אלהים צבאות (תהלים)
+            elif b == '3068' and nb == '6635':
                 cat = 'YHVH_TZEVAOT'; span = 3 if cstr(nx2) else 2      # ה׳ צבאות (אלהי ישראל)
             elif b == '3068' and cstr(nxt) and nx2 is not None and base(nx2['l']) == '6635':
                 cat = 'YHVH_TZEVAOT'; span = 3                           # ה׳ אלהי צבאות
@@ -35,8 +37,9 @@ def find_groups(vs):
                     span = 2
                 else:
                     cat = 'YHVH'
+            elif b == '3069' and nb == '136':
+                cat = 'ADONAI_YHVH'; span = 2                            # יֱהוִה אדני (תהלים)
             elif b == '3069':
-                cat = 'ADONAI_YHVH_tail'  # handled via 136
                 cat = 'YHVH'
             elif b == '136':
                 if nb == '3069':
@@ -45,10 +48,18 @@ def find_groups(vs):
                     cat = 'ADONAI'
             elif b == '430':
                 cat = 'ELOHIM'
+                if nb == '6635': span = 2                                # אלהים צבאות (תהלים פ׳)
+            elif b == '426':
+                cat = 'ELAH'                                             # Aramaic אלהא
+                if nb == '5943': span = 2                                # אלהא עליא
+            elif b in ('5943', '5946'):
+                cat = 'ELYON'                                            # Aramaic עליא, עליונין
+            elif b == '6268' and nb == '3118':
+                cat = 'EPITHET'; span = 2                                # עתיק יומין
             elif b == '410' and ref == ('2Sam', 2, 30):
                 pass                      # עשה־אל: the name Asahel written as two words
             elif b == '410':
-                if nb == '7706':
+                if nb == '7706' and not nxt['pre']:
                     cat = 'EL_SHADDAI'; span = 2
                 elif nb == '5945':
                     cat = 'EL_ELYON'; span = 2
@@ -73,6 +84,12 @@ def find_groups(vs):
                 cat = 'EPITHET'; span = 2 if ref == ('2Sam', 23, 3) else 1   # צור, צור ישראל
             elif b == '5331' and ref == ('1Sam', 15, 29):
                 cat = 'EPITHET'; span = 2                                    # נצח ישראל
+            elif b == '6697' and ref in (('Ps', 18, 32), ('Ps', 18, 47)):
+                cat = 'EPITHET'                                          # צור, as counted in the parallel שמואל ב׳ כ״ב
+            elif b == '6918' and nb == '3478' and ref in (('Ps', 71, 22), ('Ps', 78, 41), ('Ps', 89, 19)):
+                cat = 'EPITHET'; span = 2                                # קדוש ישראל
+            elif b == '46' and ref in (('Ps', 132, 2), ('Ps', 132, 5)):
+                cat = 'EPITHET'; span = 2                                # אביר יעקב
             elif b == '6918' and ref == ('2Kgs', 19, 22):
                 cat = 'EPITHET'; span = 2                                    # קדוש ישראל
             elif b == '3071' and strip(w['t']).endswith('יהוה'):

@@ -10,10 +10,13 @@ from groups import find_groups, strip, base
 import labels as LB
 
 vs = json.load(open(sys.argv[1]))
-BK = {'Gen': 'G', 'Exod': 'E', 'Lev': 'L', 'Num': 'N', 'Deut': 'D', 'Josh': 'Jos', 'Judg': 'Jdg', '1Sam': '1S', '2Sam': '2S', '1Kgs': '1K', '2Kgs': '2K', '1Chr': '1C', '2Chr': '2C'}
+BK = {'Gen': 'G', 'Exod': 'E', 'Lev': 'L', 'Num': 'N', 'Deut': 'D', 'Josh': 'Jos', 'Judg': 'Jdg', '1Sam': '1S', '2Sam': '2S', '1Kgs': '1K', '2Kgs': '2K',
+      'Ps': 'Ps', 'Prov': 'Pr', 'Job': 'Job', 'Song': 'So', 'Ruth': 'Ru', 'Lam': 'La', 'Eccl': 'Ec', 'Esth': 'Es', 'Dan': 'Da', 'Ezra': 'Ezr', 'Neh': 'Ne',
+      '1Chr': '1C', '2Chr': '2C'}
 BIDX = {b: i for i, b in enumerate(BK)}
 NEVIIM = ('Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs')
-KETUVIM = ('1Chr', '2Chr')
+POETRY = ('Ps', 'Prov', 'Song', 'Lam', 'Eccl')
+KETUVIM = ('Ps', 'Prov', 'Job', 'Song', 'Ruth', 'Lam', 'Eccl', 'Esth', 'Dan', 'Ezra', 'Neh', '1Chr', '2Chr')
 LATER = NEVIIM + KETUVIM
 NT = sum(1 for v in vs if v['b'] not in LATER)   # Torah verses come first
 NK = sum(1 for v in vs if v['b'] not in KETUVIM)  # then the Former Prophets; דברי הימים last
@@ -133,8 +136,18 @@ for k, surf, st_, kind, note in L2.ST:
     for g in hit: g['s'], g['k'], g['nt'] = st_, kind, note
 
 # ---------- יהושע – מלכים ב׳: narrator vs speech from ETCBC, speakers by hand (labels3), then קודש / חול
-import speak3, labels3 as L3, labels4 as L4
+import speak3, labels3 as L3, labels4 as L4, labels5 as L5
 _, RES = speak3.resolve()
+POET = L5.poetry(vs, strip)
+for g in gs:                                          # poetry: one voice per unit, by rule
+    if vs[g['vi']]['b'] in POETRY:
+        lab = POET[g['vi']]; RES[(g['vi'], g['i'])] = (tuple(lab.split(':', 1)) if ':' in lab else (lab, '')) + ('r',)
+for k_, lab in L5.VERSES.items():
+    if not k_.startswith('Ps'): continue
+    hit = sorted(byv[vidx[k_]], key=lambda g: g['i']); parts = lab.split(',')
+    if len(parts) == 1: parts = parts * len(hit)
+    assert len(parts) == len(hit), k_
+    for g, p in zip(hit, parts): RES[(g['vi'], g['i'])] = (tuple(p.split(':', 1)) if ':' in p else (p, '')) + ('v',)
 for g in gs:
     v = vs[g['vi']]
     if v['b'] not in LATER: continue
@@ -142,7 +155,7 @@ for g in gs:
     W = v['w']; j = g['i'] + g['n']
     if g['cat'] == 'ELOHIM' and j < len(W) and base(W[j]['l']) == '312':
         g['s'], g['k'], g['nt'] = 'C', 'gods', 'אלהים אחרים'
-for k, surf, st_, kind, note in L3.ST + L4.ST:
+for k, surf, st_, kind, note in L3.ST + L4.ST + L5.ST:
     nth = None
     if '#' in surf: surf, nth = surf.split('#'); nth = int(nth)
     hit = [g for g in byv[vidx[k]] if strip(vs[g['vi']]['w'][g['i']]['t']) == surf]
@@ -239,7 +252,8 @@ for vi, v in enumerate(vs):
 
 # ---------- parshiyot
 par = [[name, vidx[f'{b}{c}:{v}']] for name, b, c, v in LB.PARSHIYOT]
-par += [[n, vidx[f'{c}1:1']] for n, c in (('יהושע', 'Jos'), ('שופטים', 'Jdg'), ('שמואל א׳', '1S'), ('שמואל ב׳', '2S'), ('מלכים א׳', '1K'), ('מלכים ב׳', '2K'), ('דברי הימים א׳', '1C'), ('דברי הימים ב׳', '2C'))]
+par += [[n, vidx[f'{c}1:1']] for n, c in (('יהושע', 'Jos'), ('שופטים', 'Jdg'), ('שמואל א׳', '1S'), ('שמואל ב׳', '2S'), ('מלכים א׳', '1K'), ('מלכים ב׳', '2K'), ('תהלים', 'Ps'), ('משלי', 'Pr'), ('איוב', 'Job'), ('שיר השירים', 'So'), ('רות', 'Ru'), ('איכה', 'La'), ('קהלת', 'Ec'), ('אסתר', 'Es'), ('דניאל', 'Da'), ('עזרא', 'Ezr'), ('נחמיה', 'Ne'),
+                                      ('דברי הימים א׳', '1C'), ('דברי הימים ב׳', '2C'))]
 
 # ---------- pairs: resolve to verse indices
 def resolve(segs):
@@ -299,7 +313,7 @@ out = {
     'pairs': pairs,
     'brit': [[b['v'], b['i'], b['t'], b['vb'], b['ep'], b['kd']] for b in brit],
     'rev': rev, 'lanes': ALL_LANES, 'nlt': len(LB.LANES), 'know': know, 'gknow': gknow,
-    'tests': tests, 'nt': NT, 'nk': NK,
+    'tests': tests, 'nt': NT, 'nk': NK, 'bk': list(BK),
 }
 json.dump(out, open(sys.argv[3], 'w'), ensure_ascii=False, separators=(',', ':'))
 
@@ -323,5 +337,6 @@ import synoptic
 _d = json.load(open(sys.argv[3], encoding='utf8'))
 _pairs, _blocks, _cmp = synoptic.run(_d)
 _d['syn'] = {'pairs': _pairs, 'blocks': _blocks, 'cmp': _cmp}
+_d['tw'] = synoptic.twins(_d)
 json.dump(_d, open(sys.argv[3], 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print('synoptic: pesukim', len(_pairs), 'passages', len(_blocks), 'name comparisons', len(_cmp))
