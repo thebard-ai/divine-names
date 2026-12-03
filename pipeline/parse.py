@@ -69,6 +69,7 @@ if __name__ == '__main__':
     d, out = sys.argv[1:3]
     vs = []
     for b in ('Gen', 'Exod', 'Lev', 'Num', 'Deut', 'Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs',
+              'Isa', 'Jer', 'Ezek', 'Hos', 'Joel', 'Amos', 'Obad', 'Jonah', 'Mic', 'Nah', 'Hab', 'Zeph', 'Hag', 'Zech', 'Mal',
               'Ps', 'Prov', 'Job', 'Song', 'Ruth', 'Lam', 'Eccl', 'Esth', 'Dan', 'Ezra', 'Neh', '1Chr', '2Chr'):
         vs += parse_book(f'{d}/{b}.xml', b)
     json.dump(vs, open(out, 'w'), ensure_ascii=False)

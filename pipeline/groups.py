@@ -8,6 +8,8 @@ def strip(s):
 def base(l):
     return l.split(' ')[0]
 
+LATTER = ('Isa', 'Jer', 'Ezek', 'Hos', 'Joel', 'Amos', 'Obad', 'Jonah', 'Mic', 'Nah', 'Hab', 'Zeph', 'Hag', 'Zech', 'Mal')
+
 def find_groups(vs):
     groups = []
     for vi, v in enumerate(vs):
@@ -43,7 +45,7 @@ def find_groups(vs):
                 cat = 'YHVH'
             elif b == '136':
                 if nb == '3069':
-                    cat = 'ADONAI_YHVH'; span = 2
+                    cat = 'ADONAI_YHVH'; span = 3 if (nx2 is not None and base(nx2['l']) == '6635') else 2   # אדני ה׳ (צבאות)
                 else:
                     cat = 'ADONAI'
             elif b == '430':
@@ -90,6 +92,10 @@ def find_groups(vs):
                 cat = 'EPITHET'; span = 2                                # קדוש ישראל
             elif b == '46' and ref in (('Ps', 132, 2), ('Ps', 132, 5)):
                 cat = 'EPITHET'; span = 2                                # אביר יעקב
+            elif b == '6918' and nb == '3478' and v['b'] in LATTER:
+                cat = 'EPITHET'; span = 2                                # קדוש ישראל
+            elif b == '46' and nb in ('3290', '3478') and v['b'] in LATTER:
+                cat = 'EPITHET'; span = 2                                # אביר יעקב, אביר ישראל
             elif b == '6918' and ref == ('2Kgs', 19, 22):
                 cat = 'EPITHET'; span = 2                                    # קדוש ישראל
             elif b == '3071' and strip(w['t']).endswith('יהוה'):

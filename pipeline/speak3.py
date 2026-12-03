@@ -26,6 +26,7 @@ def resolve():
     CODE = intros.CODE
     for o in out:
         v = vs[o['vi']]; k = (o['vi'], o['i'])
+        if v['b'] not in CODE: continue
         if not o['intro']:
             res[k] = ('N', '', 'n'); continue
         lab = IM[keys[o['intro']]]

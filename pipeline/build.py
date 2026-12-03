@@ -11,15 +11,18 @@ import labels as LB
 
 vs = json.load(open(sys.argv[1]))
 BK = {'Gen': 'G', 'Exod': 'E', 'Lev': 'L', 'Num': 'N', 'Deut': 'D', 'Josh': 'Jos', 'Judg': 'Jdg', '1Sam': '1S', '2Sam': '2S', '1Kgs': '1K', '2Kgs': '2K',
+      'Isa': 'Is', 'Jer': 'Je', 'Ezek': 'Ezk', 'Hos': 'Ho', 'Joel': 'Jl', 'Amos': 'Am', 'Obad': 'Ob', 'Jonah': 'Jon', 'Mic': 'Mi', 'Nah': 'Na', 'Hab': 'Hab', 'Zeph': 'Zp', 'Hag': 'Hg', 'Zech': 'Zc', 'Mal': 'Ml',
       'Ps': 'Ps', 'Prov': 'Pr', 'Job': 'Job', 'Song': 'So', 'Ruth': 'Ru', 'Lam': 'La', 'Eccl': 'Ec', 'Esth': 'Es', 'Dan': 'Da', 'Ezra': 'Ezr', 'Neh': 'Ne',
       '1Chr': '1C', '2Chr': '2C'}
 BIDX = {b: i for i, b in enumerate(BK)}
 NEVIIM = ('Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs')
 POETRY = ('Ps', 'Prov', 'Song', 'Lam', 'Eccl')
 KETUVIM = ('Ps', 'Prov', 'Job', 'Song', 'Ruth', 'Lam', 'Eccl', 'Esth', 'Dan', 'Ezra', 'Neh', '1Chr', '2Chr')
-LATER = NEVIIM + KETUVIM
+LATTER = ('Isa', 'Jer', 'Ezek', 'Hos', 'Joel', 'Amos', 'Obad', 'Jonah', 'Mic', 'Nah', 'Hab', 'Zeph', 'Hag', 'Zech', 'Mal')
+LATER = NEVIIM + LATTER + KETUVIM
 NT = sum(1 for v in vs if v['b'] not in LATER)   # Torah verses come first
-NK = sum(1 for v in vs if v['b'] not in KETUVIM)  # then the Former Prophets; דברי הימים last
+NL = sum(1 for v in vs if v['b'] not in LATTER + KETUVIM)   # then the Former Prophets
+NK = sum(1 for v in vs if v['b'] not in KETUVIM)            # then the Latter Prophets; כתובים last
 
 def key(v):
     return f"{BK[v['b']]}{v['c']}:{v['v']}"
@@ -138,6 +141,35 @@ for k, surf, st_, kind, note in L2.ST:
 # ---------- יהושע – מלכים ב׳: narrator vs speech from ETCBC, speakers by hand (labels3), then קודש / חול
 import speak3, labels3 as L3, labels4 as L4, labels5 as L5
 _, RES = speak3.resolve()
+import speak6, labels6 as L6, slots
+R6, WHY6 = speak6.resolve(vs, gs)
+for k_, lab in R6.items(): RES[k_] = (tuple(lab.split(':', 1)) if ':' in lab else (lab, '')) + ('rule',)
+def _ref6(g): v = vs[g['vi']]; return (BK[v['b']], v['c'], v['v'])
+for bk_, c1, v1, c2, v2, lab in L6.RANGES:              # second pass: read by hand
+    for g in gs:
+        r_ = _ref6(g)
+        if r_[0] == bk_ and (c1, v1) <= r_[1:] <= (c2, v2) and not (slots.slot(vs, g) in ('k', 'n', 'a', 'd')): RES[(g['vi'], g['i'])] = (tuple(lab.split(':', 1)) if ':' in lab else (lab, '')) + ('hand',)
+PILOT = {'read': 0, 'agree': 0, 'moved': {}}
+for g in gs:
+    if vs[g['vi']]['b'] in L6.READ_BY_HAND and slots.slot(vs, g) not in ('k', 'n', 'a', 'd') and RES[(g['vi'], g['i'])][0] != 'N': PILOT['read'] += 1
+for k_, prev_, lab in L6.HAND:
+    v_ = vs[vidx[k_]]; W_ = v_['w']
+    hit = [g for g in byv[vidx[k_]] if (strip(W_[g['i'] - 1]['t']).replace('־', '') if g['i'] else '') == prev_ and slots.slot(vs, g) not in ('k', 'n', 'a', 'd')]
+    assert hit, ('hand', k_, prev_)
+    who_ = L6.PROPHET[v_['b']]; new = ('P', who_) if lab == 'P' else ('A', who_) if lab == 'a' else ('N', '') if lab == 'N' else tuple(lab.split(':', 1))
+    for g in hit:
+        old = RES[(g['vi'], g['i'])]
+        if old[0] != 'N' and old[:2] != new: PILOT['moved'][old[0] + '>' + new[0]] = PILOT['moved'].get(old[0] + '>' + new[0], 0) + 1
+        RES[(g['vi'], g['i'])] = new + ('hand',)
+PILOT['agree'] = PILOT['read'] - sum(PILOT['moved'].values())
+print('pilot (תרי עשר): read', PILOT['read'], 'agree', PILOT['agree'], PILOT['moved'])
+for k_, lab in L6.VERSES.items():
+    hit = sorted(byv[vidx[k_]], key=lambda g: g['i']); parts = lab.split(',')
+
+    if len(parts) == 1: parts = parts * len(hit)
+    assert len(parts) == len(hit), k_
+    for g, p in zip(hit, parts):
+        if p != '=': RES[(g['vi'], g['i'])] = (tuple(p.split(':', 1)) if ':' in p else (p, '')) + ('hand',)
 POET = L5.poetry(vs, strip)
 for g in gs:                                          # poetry: one voice per unit, by rule
     if vs[g['vi']]['b'] in POETRY:
@@ -155,7 +187,7 @@ for g in gs:
     W = v['w']; j = g['i'] + g['n']
     if g['cat'] == 'ELOHIM' and j < len(W) and base(W[j]['l']) == '312':
         g['s'], g['k'], g['nt'] = 'C', 'gods', 'אלהים אחרים'
-for k, surf, st_, kind, note in L3.ST + L4.ST + L5.ST:
+for k, surf, st_, kind, note in L3.ST + L4.ST + L5.ST + L6.ST:
     nth = None
     if '#' in surf: surf, nth = surf.split('#'); nth = int(nth)
     hit = [g for g in byv[vidx[k]] if strip(vs[g['vi']]['w'][g['i']]['t']) == surf]
@@ -229,7 +261,7 @@ def episode(k):
     return '', ''
 brit = []
 for vi, v in enumerate(vs):
-    if v['b'] in KETUVIM: continue      # the brit ledger is not curated for דברי הימים yet
+    if v['b'] in KETUVIM + LATTER: continue      # the brit ledger is not curated past מלכים ב׳
     k = key(v); nev = v['b'] in NEVIIM
     for i, w in enumerate(v['w']):
         b = base(w['l'])
@@ -252,7 +284,8 @@ for vi, v in enumerate(vs):
 
 # ---------- parshiyot
 par = [[name, vidx[f'{b}{c}:{v}']] for name, b, c, v in LB.PARSHIYOT]
-par += [[n, vidx[f'{c}1:1']] for n, c in (('יהושע', 'Jos'), ('שופטים', 'Jdg'), ('שמואל א׳', '1S'), ('שמואל ב׳', '2S'), ('מלכים א׳', '1K'), ('מלכים ב׳', '2K'), ('תהלים', 'Ps'), ('משלי', 'Pr'), ('איוב', 'Job'), ('שיר השירים', 'So'), ('רות', 'Ru'), ('איכה', 'La'), ('קהלת', 'Ec'), ('אסתר', 'Es'), ('דניאל', 'Da'), ('עזרא', 'Ezr'), ('נחמיה', 'Ne'),
+par += [[n, vidx[f'{c}1:1']] for n, c in (('יהושע', 'Jos'), ('שופטים', 'Jdg'), ('שמואל א׳', '1S'), ('שמואל ב׳', '2S'), ('מלכים א׳', '1K'), ('מלכים ב׳', '2K'), ('ישעיהו', 'Is'), ('ירמיהו', 'Je'), ('יחזקאל', 'Ezk'), ('הושע', 'Ho'), ('יואל', 'Jl'), ('עמוס', 'Am'), ('עובדיה', 'Ob'), ('יונה', 'Jon'), ('מיכה', 'Mi'), ('נחום', 'Na'), ('חבקוק', 'Hab'), ('צפניה', 'Zp'), ('חגי', 'Hg'), ('זכריה', 'Zc'), ('מלאכי', 'Ml'),
+                                      ('תהלים', 'Ps'), ('משלי', 'Pr'), ('איוב', 'Job'), ('שיר השירים', 'So'), ('רות', 'Ru'), ('איכה', 'La'), ('קהלת', 'Ec'), ('אסתר', 'Es'), ('דניאל', 'Da'), ('עזרא', 'Ezr'), ('נחמיה', 'Ne'),
                                       ('דברי הימים א׳', '1C'), ('דברי הימים ב׳', '2C'))]
 
 # ---------- pairs: resolve to verse indices
@@ -301,19 +334,26 @@ gknow = [vidx[k] for k in LB.GOD_KNOWS + L3.GOD_KNOWS3]
 import build_tests
 for g in gs: g.setdefault('s','K')
 build_tests.REVS = rev
-tests = build_tests.make_tests(vs[:NK], [g for g in gs if g['vi'] < NK], vidx)   # the claims stay on the eleven books
+tests = build_tests.make_tests(vs[:NL], [g for g in gs if g['vi'] < NL], vidx)   # the claims stay on the eleven books
 
+# ---------- formula slots (all books), audience (נביאים אחרונים), and the voice 'P': a prophet speaking in God's name
+for g in gs:
+    g['sl'] = slots.slot(vs, g); g['au'] = ''
+    b_ = vs[g['vi']]['b']
+    if b_ in LATTER:
+        r_ = _ref6(g); g['au'] = next((a for bk_, c1, v1, c2, v2, a in L6.AUD if bk_ == r_[0] and (c1, v1) <= r_[1:] <= (c2, v2)), 'I')
+    if g.get('how') == 'b': g['sc'] = 'P'; g['sw'] = g['sw'].replace(' בשם ה׳', '')      # after the claims were run, so they do not move
 # ---------- output
 out = {
     'v': [[BIDX[v['b']], v['c'], v['v'], v['end'],
            [[w['t'], w['li'], w['j']] if w['j'] else [w['t'], w['li']] for w in v['w']]] for v in vs],
     'L': lemmas,
-    'g': [[g['vi'], g['i'], g['n'], g['cat'], g['s'], g['k'], g['nt'], g['sc'], g['sw'], g['r'], g['vb'], g['hd'], g['f'], g.get('q', 0)] for g in gs],
+    'g': [[g['vi'], g['i'], g['n'], g['cat'], g['s'], g['k'], g['nt'], g['sc'], g['sw'], g['r'], g['vb'], g['hd'], g['f'], g.get('q', 0), g['sl'], g['au']] for g in gs],
     'par': par,
     'pairs': pairs,
     'brit': [[b['v'], b['i'], b['t'], b['vb'], b['ep'], b['kd']] for b in brit],
     'rev': rev, 'lanes': ALL_LANES, 'nlt': len(LB.LANES), 'know': know, 'gknow': gknow,
-    'tests': tests, 'nt': NT, 'nk': NK, 'bk': list(BK),
+    'pilot': PILOT, 'tests': tests, 'nt': NT, 'nl': NL, 'nk': NK, 'bk': list(BK),
 }
 json.dump(out, open(sys.argv[3], 'w'), ensure_ascii=False, separators=(',', ':'))
 

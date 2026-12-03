@@ -16,7 +16,7 @@ def table():
             for w in words: c2ref.setdefault(w[2], ref)
     rows = collections.OrderedDict()
     for o in out:
-        if not o['intro']: continue
+        if not o['intro'] or vs[o['vi']]['b'] not in CODE: continue      # נביאים אחרונים go by rule (speak6)
         v = vs[o['vi']]
         r = rows.setdefault(o['intro'], {'b': v['b'], 'iref': c2ref[o['intro']], 'itext': o['itext'], 'isubj': o['isubj'], 'names': []})
         r['names'].append(o)

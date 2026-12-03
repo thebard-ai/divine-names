@@ -55,7 +55,8 @@ if __name__ == '__main__':
     lex = node_feature('lex'); cons = node_feature('g_cons'); func = node_feature('function'); sp = node_feature('sp')
     typ = node_feature('typ')
     WANT = ['Genesis','Exodus','Leviticus','Numeri','Deuteronomium','Josua','Judices','Samuel_I','Samuel_II','Reges_I','Reges_II','Chronica_I','Chronica_II',
-            'Ruth','Daniel','Esra','Nehemia','Iob','Esther']
+            'Ruth','Daniel','Esra','Nehemia','Iob','Esther',
+            'Jesaia','Jeremia','Ezechiel','Hosea','Joel','Amos','Obadia','Jona','Micha','Nahum','Habakuk','Zephania','Haggai','Sacharia','Maleachi']
     a, b = T['word']
     w2clause = {}; w2phrase = {}
     ca, cb = T['clause']

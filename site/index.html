@@ -247,6 +247,8 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8
       <li><b>Speaker of each occurrence:</b> my own reading of each pasuk. The label is the outermost speaker, so a name inside a quotation belongs to whoever is quoting. Click any name in the text to change its label. From שמות כ״א to the end of the Torah, labels were first set by block (a whole divine speech, or Moshe’s speeches in דברים) and then every one was read pasuk by pasuk.</li>
       <li><b>יהושע to מלכים ב׳:</b> whether a name stands in narration or inside speech comes from the ETCBC Hebrew database (BHSA, Vrije Universiteit Amsterdam, CC BY-NC 4.0), which tags every clause. Who is speaking is my reading of each of the 466 speech introductions. As a check, the same database agrees with my hand labels on 1,596 of 1,603 names in בראשית through במדבר. A prophet quoting God directly is labelled, for example, נתן בשם ה׳; the formula כה אמר ה׳ itself is the prophet’s own voice. ה׳ צבאות is counted as its own name. קודש / חול in the stories of מיכה, the war at גבעה and נבות follow שבועות ל״ה ע״ב, quoted in each note. The התגלויות list for these books has 68 entries, chosen by the same rule as in the Torah. The ברית ledger there groups every ברית by episode; each ארון ברית is filed under one entry, and the knower list is hand-picked as in the Torah. <b>דברי הימים</b> was added by the same method: 106 speech introductions read by hand, and a first pass on קודש / חול. The התגלויות and ברית views do not cover it yet. In “בחינות side by side”, דברי הימים is set beside שמואל and מלכים: pesukim are paired by shared vocabulary (names ignored), and the names are then compared word for word. The Claims tested view stays on the eleven books from בראשית to מלכים ב׳. Only בחינות side by side is still Torah-only. In דברים the outermost speaker is Moshe. Where he quotes God directly, as in the דברות, the label reads משה בשם ה׳, and those count when the tool lists how God names Himself.</li>
       <li><b>כתובים:</b> in the narrative books (רות, דניאל, עזרא, נחמיה, the frame of איוב) speakers were read one speech introduction at a time, as in the Prophets. The first-person memoirs of עזרא, נחמיה and דניאל count as narration; their prayers count as speech. In poetry each unit has one voice, set by rule: a psalm belongs to the name in its heading (דוד, אסף, בני קרח) or to “המשורר” when it has none, and God’s words quoted inside a psalm stay with the psalmist. איוב and his companions are classed as outsiders; בבא בתרא ט״ו ע״ב records other views. רות is classed with Israel from her first words. Titles used as metaphors in תהלים (צור, מגן, רועה, מלך) are not counted as names. The Aramaic אלהא of דניאל and עזרא is its own family.</li>
+      <li><b>נביאים אחרונים:</b> ישעיהו, ירמיהו and יחזקאל are tagged by rule so far, not yet read pasuk by pasuk. A name is narration where the ETCBC database tags its clause as narrative. It is “Prophet, in God’s name” where God’s “I” is explicit: אני ה׳, a pasuk marked נאם ה׳, or the rest of a parshia after כה אמר ה׳. Everything else is the prophet’s own voice. Speakers quoted in the story chapters are separated only where the introducing clause names them. The audience of each oracle (Israel, a nation, or God in prayer) was marked by hand as ranges. תרי עשר has been read by hand as a check: of 357 names outside the formulas and outside narration, the rule and my reading agree on 259 (73%). The rule misses God’s “I” where nothing marks it (38 names), carries an oracle too far past כה אמר ה׳ (24), and takes first-person vision reports for speech (16). So in the three large books treat the split between “Prophet, in God’s name” and the prophet’s own voice as approximate.</li>
+      <li><b>Formulas:</b> כה אמר ה׳, נאם ה׳, דבר ה׳, אמר ה׳ at the end of a line, אני ה׳ and וידעו כי אני ה׳ are found by rule in every book. The Formulas switch leaves them out or isolates them.</li>
       <li><b>קודש / חול:</b> my classification. Disputed cases have a dashed underline and a short note. Click a name to change it.</li>
       <li><b>Verbs and construct phrases:</b> a word-order rule (the verb next to the name, the noun in construct before it). It is right most of the time and wrong sometimes.</li>
       <li><b>בחינות pairs:</b> the classic doublets. The flood split follows the usual literary division that R. Breuer reads as two בחינות; I did not check its verse boundaries against פרקי בראשית. Every pair is editable.</li>
@@ -271,7 +273,12 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8
     </div>
     <div class="grp"><span class="lbl">Text</span>
       <div class="seg" id="corpseg">
-        <button data-act="corpus" data-c="all">הכל</button><button data-act="corpus" data-c="torah">תורה</button><button data-act="corpus" data-c="nev">נביאים ראשונים</button><button data-act="corpus" data-c="ket">כתובים</button>
+        <button data-act="corpus" data-c="all">הכל</button><button data-act="corpus" data-c="torah">תורה</button><button data-act="corpus" data-c="nev">נביאים ראשונים</button><button data-act="corpus" data-c="lat">נביאים אחרונים</button><button data-act="corpus" data-c="ket">כתובים</button>
+      </div>
+    </div>
+    <div class="grp"><span class="lbl">Formulas</span>
+      <div class="seg" id="slotseg">
+        <button data-act="slot" data-s="all" data-tip="Count every name">All</button><button data-act="slot" data-s="free" data-tip="Leave out כה אמר ה׳, נאם ה׳, דבר ה׳, אני ה׳ and the like">Without</button><button data-act="slot" data-s="only" data-tip="Only names inside a fixed formula">Only</button>
       </div>
     </div>
   </div>
@@ -292,18 +299,20 @@ const FAM_HE={Y:'ה׳',E:'אלהים',YE:'ה׳ אלהים',YX:'ה׳ אלהי־�
 const FAM_EN={Y:'YHVH alone',E:'Elohim standing alone: אלהים, האלהים',YE:'YHVH Elohim',YX:'YHVH + אלהיך, אלהי אברהם…',YT:'YHVH Tzevaot, including ה׳ אלהי צבאות. First appears in שמואל א׳ א׳, ג׳',LS:'El Shaddai, and Shaddai alone',L:'El by itself: האל, אל אלהי ישראל, אל קנא, אלי',LE:'El Elyon, and Elyon alone',LO:'El Olam',LR:'El Roi',LA:'Eloah. Most of them are in איוב',EA:'Aramaic אלהא, אלה שמיא, in דניאל and עזרא',A:'Adonai, Adonai YHVH',O:'Yah, Ehyeh, epithets',EX:'“God of…” without ה׳ before it: אלהי אברהם, אלהיך, אלהי אביך',C:'Not sacred: other gods, people, other senses'};
 const CAT_FAM={YHVH:'Y',ELOHIM:'E',YHVH_ELOHIM:'YE',YHVH_ELOHEI:'YX',EL:'L',EL_SHADDAI:'LS',SHADDAI:'LS',EL_ELYON:'LE',ELYON:'LE',EL_OLAM:'LO',EL_ROI:'LR',ADONAI:'A',ADONAI_YHVH:'A',YAH:'O',EHYEH:'O',EPITHET:'O',ELOAH:'LA',ELAH:'EA',YHVH_TZEVAOT:'YT'};
 const CAT_HE={YHVH:'ה׳',ELOHIM:'אלהים',YHVH_ELOHIM:'ה׳ אלהים',YHVH_ELOHEI:'ה׳ אלהי־…',EL:'אל',EL_SHADDAI:'אל שדי',EL_ELYON:'אל עליון',EL_OLAM:'אל עולם',EL_ROI:'אל ראי',SHADDAI:'שדי',ELYON:'עליון',ADONAI:'אדנ־י',ADONAI_YHVH:'אדנ־י ה׳',YAH:'י־ה',EHYEH:'אהיה',EPITHET:'כינוי',ELOAH:'אלוה',ELAH:'אלהא',YHVH_TZEVAOT:'ה׳ צבאות'};
-const VOICES=['N','G','A','U','K'];
-const VOICE_EN={N:'Narrator',G:'Divine voice',A:'Israel',U:'Outsiders',K:'Adam to Noach'};
-const VOICE_SHORT={N:'narr.',G:'divine',A:'Israel',U:'outsider',K:'primeval'};
-const BOOK=['בראשית','שמות','ויקרא','במדבר','דברים','יהושע','שופטים','שמואל א׳','שמואל ב׳','מלכים א׳','מלכים ב׳','תהלים','משלי','איוב','שיר השירים','רות','איכה','קהלת','אסתר','דניאל','עזרא','נחמיה','דברי הימים א׳','דברי הימים ב׳'], BOOKS=['בר׳','שמ׳','ויק׳','במ׳','דב׳','יהו׳','שופ׳','שמ״א','שמ״ב','מל״א','מל״ב','תה׳','מש׳','איוב','שה״ש','רות','איכה','קה׳','אס׳','דנ׳','עז׳','נחמ׳','דה״א','דה״ב'], BOOK_EN=['Gen','Ex','Lev','Num','Deut','Josh','Judg','1Sam','2Sam','1Kgs','2Kgs','Ps','Prov','Job','Song','Ruth','Lam','Eccl','Esth','Dan','Ezra','Neh','1Chr','2Chr'];
-const CORPUS_HE={all:'תורה, נביאים ראשונים וכתובים',torah:'כל התורה',nev:'יהושע עד מלכים ב׳',ket:'כתובים'};
+const VOICES=['N','G','P','A','U','K'];
+const VOICE_EN={N:'Narrator',G:'Divine voice',P:'Prophet, in God’s name',A:'Israel',U:'Outsiders',K:'Adam to Noach'};
+const VOICE_SHORT={N:'narr.',G:'divine',P:'בשם ה׳',A:'Israel',U:'outsider',K:'primeval'};
+const BOOK=['בראשית','שמות','ויקרא','במדבר','דברים','יהושע','שופטים','שמואל א׳','שמואל ב׳','מלכים א׳','מלכים ב׳','ישעיהו','ירמיהו','יחזקאל','הושע','יואל','עמוס','עובדיה','יונה','מיכה','נחום','חבקוק','צפניה','חגי','זכריה','מלאכי','תהלים','משלי','איוב','שיר השירים','רות','איכה','קהלת','אסתר','דניאל','עזרא','נחמיה','דברי הימים א׳','דברי הימים ב׳'], BOOKS=['בר׳','שמ׳','ויק׳','במ׳','דב׳','יהו׳','שופ׳','שמ״א','שמ״ב','מל״א','מל״ב','יש׳','יר׳','יח׳','הו׳','יואל','עמ׳','עו׳','יונה','מי׳','נח׳','חב׳','צפ׳','חגי','זכ׳','מל׳','תה׳','מש׳','איוב','שה״ש','רות','איכה','קה׳','אס׳','דנ׳','עז׳','נחמ׳','דה״א','דה״ב'], BOOK_EN=['Gen','Ex','Lev','Num','Deut','Josh','Judg','1Sam','2Sam','1Kgs','2Kgs','Isa','Jer','Ezek','Hos','Joel','Amos','Obad','Jonah','Mic','Nah','Hab','Zeph','Hag','Zech','Mal','Ps','Prov','Job','Song','Ruth','Lam','Eccl','Esth','Dan','Ezra','Neh','1Chr','2Chr'];
+const CORPUS_HE={all:'כל התנ״ך',torah:'כל התורה',nev:'יהושע עד מלכים ב׳',lat:'ישעיהו עד מלאכי',ket:'כתובים'};
+const SLOT_HE={k:'כה אמר ה׳',n:'נאם ה׳',d:'דבר ה׳',a:'אמר ה׳',i:'אני ה׳',y:'וידעו כי אני ה׳'};
+const AUD_EN=a=>a==='I'?'Israel and Judah':a==='G'?'God (prayer)':'<bdi dir="rtl">'+a+'</bdi>';
 const FORM_HE={a:'אלהים',d:'האלהים',c:'אלהי־',x:'אלהיך, אלהינו…'};
 const ROLE_EN={s:'subject of a verb',g:'after a noun in construct',p:'after a preposition',o:'object (after את)',x:'other'};
 const PRESETS=[['ברית',[1285]],['ברא',[1254]],['זכר',[2142]],['ידע',[3045]],['ברך',[1288]],['שבע',[7650]],['מלאך',[4397]],['חלום',[2472,2492]],['מזבח',[4196]],['תולדות',[8435]],['עולם',[5769]],['אות',[226]],['ירא',[3372,3373,3374]],['זרע',[2233]],['צדק · משפט',[6662,6666,4941,8199]]];
 const KEY='divine-names-explorer-v1';
-let SYN=null,TW=null;let NT=0,NK=0,NLT=8,GC=[],GT=[],PART=[];
+let SYN=null,TW=null;let NT=0,NK=0,NL=0,NLT=8,GC=[],GT=[],PART=[];
 let V=[],L=[],G=[],PAR=[],PAIRS=[],BRIT=[],REV=[],LANES=[],KNOW=[],GKNOW=[],TESTS=[],VIDX={},LBY={},GV=[],WG=[];
-const S={twin:0,synCell:null,synF:'ye',phrase:'727',corpus:'all',cOpen:{},cFilter:{},view:'map',unit:'ps',revFilter:'all',fams:new Set(FAMS),voices:new Set(VOICES),focus:0,sel:null,word:null,taam:false,nikud:true,measure:'count',overlay:null,
+const S={slot:'all',twin:0,synCell:null,synF:'ye',phrase:'727',corpus:'all',cOpen:{},cFilter:{},view:'map',unit:'ps',revFilter:'all',fams:new Set(FAMS),voices:new Set(VOICES),focus:0,sel:null,word:null,taam:false,nikud:true,measure:'count',overlay:null,
   sw:{scope:'pasuk',voice:'any',merge:true},vtab:'speakers',vopen:new Set(),occ:null,verbFilter:'all',pair:'creation',pairEdit:false,
   tag:{name:'ברית',lem:[1285],terms:'',ranges:'',gran:'unit',expect:'Yall'},tagErr:''};
 let store={ov:{},tags:[],pairs:{}};
@@ -320,9 +329,10 @@ const bare=s=>s.replace(/[֑-ׇ]/g,'');
 function txt(t){if(!S.nikud)return bare(t);if(!S.taam)return t.replace(/[֑-ֽ֯׀]/g,'');return t;}
 function ref(vi,short){const v=V[vi];return (short?BOOKS[v.b]:BOOK[v.b])+' '+heb(v.c)+', '+heb(v.v);}
 const fam=g=>g.s==='C'?'C':(g.cat==='ELOHIM'&&(g.f==='c'||g.f==='x')?'EX':CAT_FAM[g.cat]);
-const inC=vi=>S.corpus==='all'||(S.corpus==='torah'?vi<NT:S.corpus==='nev'?vi>=NT&&vi<NK:vi>=NK);
+const inC=vi=>S.corpus==='all'||(S.corpus==='torah'?vi<NT:S.corpus==='nev'?vi>=NT&&vi<NL:S.corpus==='lat'?vi>=NL&&vi<NK:vi>=NK);
+const slotOK=g=>S.slot==='all'||(S.slot==='free'?!g.sl:!!g.sl);
 const active=g=>S.fams.has(fam(g))&&S.voices.has(g.sc)&&inC(g.v);
-function setCorpus(){GC=G.filter(g=>inC(g.v));}
+function setCorpus(){GC=G.filter(g=>inC(g.v)&&slotOK(g));}
 const sacred=g=>g.s!=='C';
 function ukey(vi,mode){const v=V[vi];mode=mode||S.unit;return mode==='ch'?v.ch:mode==='par'?1000+v.par:2000+v.ps;}
 function urange(vi,mode){const k=ukey(vi,mode);let a=vi,b=vi;while(a>0&&ukey(a-1,mode)===k)a--;while(b<V.length-1&&ukey(b+1,mode)===k)b++;return[a,b];}
@@ -355,14 +365,14 @@ function init(d){
   let ps=0,pi=0;const PSI=(d.bk||[]).indexOf('Ps');
   V=d.v.map((r,i)=>{while(pi+1<d.par.length&&d.par[pi+1][1]<=i)pi++;const v={b:r[0],c:r[1],v:r[2],end:r[3],w:r[4],ch:r[0]*1000+r[1],ps:ps,par:pi};const nx=d.v[i+1];if(r[3]||(nx&&(nx[0]!==r[0]||(r[0]===PSI&&nx[1]!==r[1]))))ps++;VIDX[r[0]+'.'+r[1]+'.'+r[2]]=i;return v;});
   PAR=d.par;PAIRS=d.pairs;
-  G=d.g.map((r,id)=>({id,v:r[0],i:r[1],n:r[2],cat:r[3],s:r[4],k:r[5],nt:r[6],sc:r[7],sw:r[8],r:r[9],vb:r[10],hd:r[11],f:r[12],q:r[13]||0,sc0:r[7],s0:r[4]}));
+  G=d.g.map((r,id)=>({id,v:r[0],i:r[1],n:r[2],cat:r[3],s:r[4],k:r[5],nt:r[6],sc:r[7],sw:r[8],r:r[9],vb:r[10],hd:r[11],f:r[12],q:r[13]||0,sl:r[14]||'',au:r[15]||'',sc0:r[7],s0:r[4]}));
   G.forEach(g=>{const o=store.ov[g.v+'.'+g.i];if(o){if(o.sc)g.sc=o.sc;if(o.s)g.s=o.s;}});
   GV=V.map(()=>[]);WG=V.map(()=>({}));
   G.forEach(g=>{GV[g.v].push(g.id);for(let k=0;k<g.n;k++)WG[g.v][g.i+k]=g.id;});
   BRIT=d.brit.map(r=>({v:r[0],i:r[1],t:r[2],vb:r[3],ep:r[4],kd:r[5]}));
   REV=d.rev.map(r=>({id:r[0],lane:r[1],to:r[2],a:r[3],z:r[4],mode:r[5],trig:r[6],resp:r[7],note:r[8]}));LANES=d.lanes;
   KNOW=d.know.map(r=>({v:r[0],who:r[1],grp:r[2],neg:r[3]}));GKNOW=d.gknow;TESTS=d.tests||[];
-  SYN=d.syn||null;TW=d.tw||null;NT=d.nt||V.length;NK=d.nk||V.length;NLT=d.nlt||LANES.length;GT=G.filter(g=>g.v<NT);PART=PAR.filter(p=>p[1]<NT);setCorpus();
+  SYN=d.syn||null;TW=d.tw||null;NT=d.nt||V.length;NK=d.nk||V.length;NL=d.nl||NK;NLT=d.nlt||LANES.length;GT=G.filter(g=>g.v<NT);PART=PAR.filter(p=>p[1]<NT);setCorpus();
   S.focus=VIDX['0.1.1'];
   window.addEventListener('hashchange',route);route();
 }
@@ -373,6 +383,7 @@ function renderHead(){
   let nv=0,nw=0;V.forEach((v,vi)=>{if(inC(vi)){nv++;nw+=v.w.length;}});
   $('#scope').innerHTML='<bdi dir="rtl">'+CORPUS_HE[S.corpus]+'</bdi> · '+nv.toLocaleString()+' pesukim · '+nw.toLocaleString()+' words · '+GC.length.toLocaleString()+' name occurrences';
   document.querySelectorAll('#corpseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.corpus));
+  document.querySelectorAll('#slotseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.slot));
   const tot={};GC.forEach(g=>{if(S.voices.has(g.sc)){const f=fam(g);tot[f]=(tot[f]||0)+1;}});
   $('#famchips').innerHTML='<span class="lbl">Names</span>'+FAMS.map(f=>'<button class="chip f-'+f+'" data-act="fam" data-f="'+f+'" aria-pressed="'+S.fams.has(f)+'" data-tip="'+esc(FAM_EN[f])+'"><i class="sw"></i><bdi dir="rtl">'+FAM_HE[f]+'</bdi><span class="n">'+(tot[f]||0)+'</span></button>').join('');
   const vt={};GC.forEach(g=>{if(S.fams.has(fam(g)))vt[g.sc]=(vt[g.sc]||0)+1;});
@@ -461,7 +472,7 @@ function viewSwitches(){
 
 /* ---------- VOICES AND VERBS */
 function viewVoices(){
-  const tabs=[['speakers','Who says which name'],['verbs','Verbs'],['heads','Construct phrases'],['forms','אלהים or האלהים']];
+  const tabs=[['speakers','Who says which name'],['verbs','Verbs'],['heads','Construct phrases'],['forms','אלהים or האלהים'],['slots','Formulas'],['aud','Audience']];
   let h='<div class="bar" style="margin-bottom:12px"><div class="seg">'+tabs.map(t=>'<button data-act="vtab" data-t="'+t[0]+'" aria-pressed="'+(S.vtab===t[0])+'">'+t[1]+'</button>').join('')+'</div></div><section class="panel">';
   const fs=FAMS.filter(f=>S.fams.has(f));
   const cell=(gs,label,f)=>{if(!gs.length)return '<td class="num"></td>';return '<td class="num f-'+(f||'')+'" data-act="fn" data-fn="'+reg(()=>{S.occ={gs,title:label};render();const o=$('#occ');if(o)o.scrollIntoView({block:'nearest'});})+'">'+gs.length+'</td>';};
@@ -485,6 +496,19 @@ function viewVoices(){
       '<div class="bar" style="margin-bottom:10px"><div class="seg">'+[['all','All'],['y','Only with ה׳ (2+)'],['e','Only with אלהים (2+)'],['both','With both']].map(o=>'<button data-act="verbfilter" data-val="'+o[0]+'" aria-pressed="'+(S.verbFilter===o[0])+'">'+o[1]+'</button>').join('')+'</div></div>'+
       '<div class="tw"><table><thead><tr><th>'+(isV?'Verb':'Noun')+'</th>'+fs.filter(f=>f!=='C').map(f=>'<th class="num"><i class="dot f-'+f+'"></i><bdi dir="rtl">'+FAM_HE[f]+'</bdi></th>').join('')+'<th class="num">All</th></tr></thead><tbody>'+
       (rows.length?rows.slice(0,80).map(r=>'<tr><td><bdi dir="rtl" style="font-size:17px">'+esc(L[r.k][1])+'</bdi></td>'+fs.filter(f=>f!=='C').map(f=>cell(r.gs.filter(g=>fam(g)===f),L[r.k][1]+' · '+FAM_HE[f])).join('')+cell(r.gs,L[r.k][1])+'</tr>').join(''):'<tr><td colspan="9" class="empty">Nothing matches.</td></tr>')+'</tbody></table></div>';
+  }else if(S.vtab==='slots'){
+    const Y=['YHVH','YHVH_ELOHIM','YHVH_ELOHEI','YHVH_TZEVAOT','ADONAI_YHVH'];const base=G.filter(g=>inC(g.v)&&sacred(g)&&Y.includes(g.cat));
+    const parts=[['תורה',g=>g.v<NT],['נביאים ראשונים',g=>g.v>=NT&&g.v<NL],['נביאים אחרונים',g=>g.v>=NL&&g.v<NK],['כתובים',g=>g.v>=NK]].filter(p=>base.some(p[1]));
+    h+='<h2>How much of ה׳ is formula</h2><p class="note">A formula is a fixed phrase that carries the name. They were found by rule, in every book. Use the Formulas switch at the top to leave them out of every view, or to look at them alone. This table ignores that switch.</p><div class="tw"><table><thead><tr><th>Where the name stands</th>'+parts.map(p=>'<th class="num"><bdi dir="rtl">'+p[0]+'</bdi></th>').join('')+'<th class="num">All</th></tr></thead><tbody>'+
+      ['k','n','d','a','i','y',''].map(sl=>{const gs=base.filter(g=>g.sl===sl);return '<tr><td>'+(sl?'<bdi dir="rtl">'+SLOT_HE[sl]+'</bdi>':'Free use')+'</td>'+parts.map(p=>cell(gs.filter(p[1]),(sl?SLOT_HE[sl]:'Free use')+' · '+p[0])).join('')+cell(gs,sl?SLOT_HE[sl]:'Free use')+'</tr>';}).join('')+
+      '<tr><td><b>Share in a formula</b></td>'+parts.map(p=>{const a=base.filter(p[1]);return '<td class="num"><b>'+(a.length?Math.round(a.filter(g=>g.sl).length/a.length*100)+'%':'')+'</b></td>';}).join('')+'<td class="num"><b>'+(base.length?Math.round(base.filter(g=>g.sl).length/base.length*100)+'%':'')+'</b></td></tr></tbody></table></div><p class="hint">Counted on ה׳ in all its forms (ה׳, ה׳ אלהים, ה׳ אלהי־, ה׳ צבאות, אדנ־י ה׳). “אמר ה׳” is counted only where it closes a line.</p>';
+  }else if(S.vtab==='aud'){
+    const gs=GC.filter(g=>g.au&&S.fams.has(fam(g))&&S.voices.has(g.sc));const by={};gs.forEach(g=>{(by[g.au]=by[g.au]||[]).push(g);});
+    const order=Object.keys(by).sort((a,b)=>(a==='I'?-2:a==='G'?-1:0)-(b==='I'?-2:b==='G'?-1:0)||by[b].length-by[a].length);
+    h+='<h2>Who is being addressed</h2><p class="note">In נביאים אחרונים each oracle has an audience. The oracles to the nations and the prayers were marked by hand as ranges; everything else is addressed to Israel and Judah. Click a number to read the occurrences.</p>'+(gs.length?'<div class="tw"><table><thead><tr><th>Addressed to</th>'+fs.map(f=>'<th class="num"><i class="dot f-'+f+'"></i><bdi dir="rtl">'+FAM_HE[f]+'</bdi></th>').join('')+'<th class="num">All</th></tr></thead><tbody>'+
+      order.map(a=>'<tr><td>'+AUD_EN(a)+'</td>'+fs.map(f=>cell(by[a].filter(g=>fam(g)===f),a+' · '+FAM_HE[f],f)).join('')+cell(by[a],a)+'</tr>').join('')+'</tbody></table></div>':'<p class="empty">No names with an audience in this selection. Choose נביאים אחרונים or הכל under Text.</p>');
+    const ky=G.filter(g=>inC(g.v)&&g.sl==='y');const where=g=>g.au?(g.au==='I'?'נביאים אחרונים, to Israel':g.au==='G'?'נביאים אחרונים, to God':'נביאים אחרונים, to '+g.au):g.v<NT?'תורה':g.v<NL?'נביאים ראשונים':'כתובים';const kb={};ky.forEach(g=>{(kb[where(g)]=kb[where(g)]||[]).push(g);});
+    h+='<h3 style="margin-top:16px"><bdi dir="rtl">וידעו כי אני ה׳</bdi></h3><p class="hint">Every place where someone is to know “כי אני ה׳”, by where it stands and whom the oracle addresses. The audience is the oracle’s, which is not always the one who is to know: open the list and read.</p><div class="tw"><table style="width:auto"><thead><tr><th>Where</th><th class="num">Times</th></tr></thead><tbody>'+Object.keys(kb).sort((a,b)=>kb[b].length-kb[a].length).map(k2=>'<tr><td><bdi>'+esc(k2)+'</bdi></td>'+cell(kb[k2],'וידעו כי אני ה׳ · '+k2)+'</tr>').join('')+'</tbody></table></div>';
   }else{
     const gs=GC.filter(g=>sacred(g)&&g.cat==='ELOHIM'&&S.voices.has(g.sc));
     h+='<h2><bdi dir="rtl">אלהים</bdi> or <bdi dir="rtl">האלהים</bdi></h2><p class="note">The form of the word when it stands alone as a sacred name, by who is speaking.</p><div class="tw"><table><thead><tr><th>Voice</th>'+['a','d','c','x'].map(f=>'<th class="num"><bdi dir="rtl">'+FORM_HE[f]+'</bdi></th>').join('')+'</tr></thead><tbody>'+
@@ -508,9 +532,9 @@ function selfCell(gods){const ids=gods.filter(isSelf),rest=gods.filter(g=>!isSel
   return (ids.length?'<div class="he">'+ids.map(selfHTML).join(' · ')+'</div>':'')+(rest.length?'<div>'+(ids.length?'<span class="hint">and also </span>':'')+seqHTML(rest)+'</div>':'')||'<span class="hint">—</span>';}
 const phraseHTML=p=>p?'<span class="he" style="display:inline">'+wordsHTML(p[0],p[1],p[2])+'</span> <button class="link" data-act="verse" data-v="'+p[0]+'"><bdi dir="rtl">'+ref(p[0],1)+'</bdi></button>':'<span class="hint">—</span>';
 function viewRev(){const parts=[];
-  if(S.corpus==='ket')return '<section class="panel"><p class="note">This view is not curated for כתובים yet. The names, speakers and קודש / חול labels are in every other view.</p></section>';
+  if(S.corpus==='ket'||S.corpus==='lat')return '<section class="panel"><p class="note">This view is not curated past מלכים ב׳ yet. The names, speakers and קודש / חול labels are in every other view.</p></section>';
   if(S.corpus!=='nev')parts.push({key:'t',lo:0,hi:NT,lanes:LANES.map((x,i)=>i).filter(i=>i<NLT),band:PART,first:'בראשית',title:'בתורה'});
-  if(S.corpus!=='torah')parts.push({key:'n',lo:NT,hi:NK,lanes:LANES.map((x,i)=>i).filter(i=>i>=NLT),band:PAR.filter(q=>q[1]>=NT&&q[1]<NK),first:'יהושע',title:'ביהושע עד מלכים ב׳'});
+  if(S.corpus!=='torah')parts.push({key:'n',lo:NT,hi:NL,lanes:LANES.map((x,i)=>i).filter(i=>i>=NLT),band:PAR.filter(q=>q[1]>=NT&&q[1]<NL),first:'יהושע',title:'ביהושע עד מלכים ב׳'});
   return parts.map(revPart).join('');}
 function revPart(P){
   const N=P.hi-P.lo,avot=[2,3,4],isT=P.key==='t',flt=isT&&S.revFilter==='avot';const laneOK=li=>P.lanes.includes(li)&&(!flt||avot.includes(li));const revs=REV.filter(r=>laneOK(r.lane));
@@ -540,7 +564,7 @@ function revPart(P){
     const rest=GT.filter(g=>sacred(g)&&g.sc==='N'&&g.r==='s'&&g.vb>=0&&SPEECHV.includes(L[g.vb][0])&&g.v>lastCur&&!inRev(g.v));
     const odd=rest.filter(g=>fam(g)!=='Y');
     if(S.revFilter==='all')h+='<div class="rv"><div class="rvh"><span class="rf">משמות ו׳ עד סוף התורה, השאר</span><span class="md">ויאמר · וידבר · ויקרא · צוה</span></div><dl class="rvg"><dt>Narrator calls Him</dt><dd>'+mbar(countBy(rest))+'</dd><dt>Not ה׳</dt><dd>'+(odd.map(g=>'<button class="link" data-act="group" data-g="'+g.id+'"><bdi dir="rtl">'+ref(g.v,1)+'</bdi></button>').join(' ')||'—')+'</dd></dl><p class="hint">Counted by rule from the narrator’s speech introductions outside the entries above.</p></div>';
-  }else{const rest=G.filter(g=>g.v>=NT&&g.v<NK&&sacred(g)&&g.sc==='N'&&g.r==='s'&&g.vb>=0&&SPEECHV.includes(L[g.vb][0])&&!inRev(g.v));
+  }else{const rest=G.filter(g=>g.v>=NT&&g.v<NL&&sacred(g)&&g.sc==='N'&&g.r==='s'&&g.vb>=0&&SPEECHV.includes(L[g.vb][0])&&!inRev(g.v));
     const odd=rest.filter(g=>fam(g)!=='Y');
     h+='<div class="rv"><div class="rvh"><span class="rf">ביהושע עד מלכים ב׳, השאר</span><span class="md">ויאמר · וידבר · ויקרא · צוה</span></div><dl class="rvg"><dt>Narrator calls Him</dt><dd>'+mbar(countBy(rest))+'</dd><dt>Not ה׳</dt><dd>'+(odd.map(g=>'<button class="link" data-act="group" data-g="'+g.id+'"><bdi dir="rtl">'+ref(g.v,1)+'</bdi></button>').join(' ')||'—')+'</dd></dl><p class="hint">Counted by rule from the narrator’s speech verbs outside the entries above. Most are look-backs such as כאשר צוה ה׳ את משה.</p></div>';}
   return h+'</section>';
@@ -549,10 +573,10 @@ function revPart(P){
 /* ---------- BRITOT AND KNOWLEDGE */
 const hasLem=(vi,nums)=>V[vi].w.some(w=>nums.includes(+L[w[1]][0]));
 function viewBrit(){const parts=[];
-  if(S.corpus==='ket')return '<section class="panel"><p class="note">This view is not curated for כתובים yet. The names, speakers and קודש / חול labels are in every other view.</p></section>';
+  if(S.corpus==='ket'||S.corpus==='lat')return '<section class="panel"><p class="note">This view is not curated past מלכים ב׳ yet. The names, speakers and קודש / חול labels are in every other view.</p></section>';
   if(S.corpus!=='nev')parts.push({key:'t',lo:0,hi:NT,title:'בתורה',binName:'parasha',bins:PART,books:BOOK.slice(0,5).map((b,bi)=>[b,PART.filter(p=>V[p[1]].b===bi).length])});
-  if(S.corpus!=='torah'){const bins=[];let last=-1;for(let vi=NT;vi<NK;vi++){if(V[vi].ch!==last){last=V[vi].ch;bins.push([BOOK[V[vi].b]+' '+heb(V[vi].c),vi]);}}
-    parts.push({key:'n',lo:NT,hi:NK,title:'ביהושע עד מלכים ב׳',binName:'chapter',bins,books:[5,6,7,8,9,10].map(bi=>[BOOK[bi],bins.filter(q=>V[q[1]].b===bi).length])});}
+  if(S.corpus!=='torah'){const bins=[];let last=-1;for(let vi=NT;vi<NL;vi++){if(V[vi].ch!==last){last=V[vi].ch;bins.push([BOOK[V[vi].b]+' '+heb(V[vi].c),vi]);}}
+    parts.push({key:'n',lo:NT,hi:NL,title:'ביהושע עד מלכים ב׳',binName:'chapter',bins,books:[5,6,7,8,9,10].map(bi=>[BOOK[bi],bins.filter(q=>V[q[1]].b===bi).length])});}
   return parts.map(britPart).join('');}
 function britPart(P){
   const inR=v=>v>=P.lo&&v<P.hi;const PG=G.filter(g=>inR(g.v));const KN=KNOW.filter(k=>inR(k.v)),GK=GKNOW.filter(inR);
@@ -666,7 +690,7 @@ function chanceHTML(inn,obs,exp,base,strat){if(!inn.length)return'';const ps=inn
 function readTagForm(){const t=S.tag;t.name=$('#tn').value.trim()||'tag';const w=$('#tw').value.trim();if(w!==S._shown){t.lem=[];t.terms=w;}t.ranges=$('#tr').value;}
 
 /* ---------- SYNOPTIC: דברי הימים beside שמואל and מלכים */
-function viewPairs(){return (S.corpus!=='torah'&&SYN?viewSyn():'')+((S.corpus==='all'||S.corpus==='ket')&&TW?viewTwins():'')+(S.corpus==='all'||S.corpus==='torah'?viewPairsTorah():'');}
+function viewPairs(){return (S.corpus!=='torah'&&SYN?viewSyn():'')+((S.corpus==='all'||S.corpus==='ket'||S.corpus==='lat')&&TW?viewTwins():'')+(S.corpus==='all'||S.corpus==='torah'?viewPairsTorah():'');}
 function pairSide(vi,gi){return '<div><button class="link" data-act="'+(gi>=0?'group" data-g="'+gi:'verse" data-v="'+vi)+'"><bdi dir="rtl">'+ref(vi,1)+'</bdi></button><div class="he" style="font-size:17px;line-height:1.75">'+(gi>=0?kwic(G[gi],7):'<span style="opacity:.75">'+wordsHTML(vi,0,Math.min(V[vi].w.length,14))+(V[vi].w.length>14?' …':'')+'</span>')+'</div></div>';}
 function viewTwins(){const yish=f=>['Y','YE','YX','YT'].includes(f),eish=f=>['E','EX'].includes(f);
   const kind=r=>{if(r[2]<0||r[3]<0)return'one';const a=fam(G[r[3]]),b=fam(G[r[2]]);return a===b?'same':yish(a)&&eish(b)?'ye':eish(a)&&yish(b)?'ey':'other';};
@@ -765,7 +789,7 @@ function renderReader(){const el=$('#reader');if(!V.length)return;const r=urange
   if(S.sel!==null){const g=G[S.sel];const v=V[g.v];let t='';for(let k=0;k<g.n;k++)t+=v.w[g.i+k][0].replace(/[֑-ֽ֯]/g,'')+(k<g.n-1?' ':'');
     const syn=ROLE_EN[g.r]+(g.r==='s'&&g.vb>=0?': <bdi dir="rtl">'+esc(L[g.vb][1])+'</bdi>':'')+((g.r==='g'||g.r==='p')&&g.hd>=0?': <bdi dir="rtl">'+esc(L[g.hd][1])+'</bdi>':'');
     h+='<div class="card"><div class="big"><mark class="nm f-'+fam(g)+'">'+t+'</mark> <span style="font-size:14px;color:var(--ink-2)">'+ref(g.v)+'</span></div><dl>'+
-     '<dt>Counted as</dt><dd><i class="dot f-'+fam(g)+'"></i><bdi dir="rtl">'+FAM_HE[fam(g)]+'</bdi>'+(g.f&&g.cat==='ELOHIM'?' · form <bdi dir="rtl">'+FORM_HE[g.f]+'</bdi>':'')+'</dd>'+
+     (g.sl?'<dt>Formula</dt><dd><bdi dir="rtl">'+SLOT_HE[g.sl]+'</bdi></dd>':'')+(g.au?'<dt>Addressed to</dt><dd>'+AUD_EN(g.au)+'</dd>':'')+'<dt>Counted as</dt><dd><i class="dot f-'+fam(g)+'"></i><bdi dir="rtl">'+FAM_HE[fam(g)]+'</bdi>'+(g.f&&g.cat==='ELOHIM'?' · form <bdi dir="rtl">'+FORM_HE[g.f]+'</bdi>':'')+'</dd>'+
      '<dt><label for="ovs">Spoken by</label></dt><dd><select id="ovs" data-act="ovsc">'+VOICES.map(c=>'<option value="'+c+'"'+(g.sc===c?' selected':'')+'>'+VOICE_EN[c]+'</option>').join('')+'</select>'+(g.sw&&g.sc===g.sc0?' <bdi dir="rtl">'+esc(g.sw)+'</bdi>':'')+(g.sc!==g.sc0?' <span class="hint">(you changed this)</span>':g.q?' <span class="hint">(set by block, not checked pasuk by pasuk)</span>':'')+'</dd>'+
      '<dt><label for="ovk">קודש / חול</label></dt><dd><select id="ovk" data-act="ovst"><option value="K"'+(g.s==='K'?' selected':'')+'>קודש</option><option value="Q"'+(g.s==='Q'?' selected':'')+'>קודש, disputed</option><option value="C"'+(g.s==='C'?' selected':'')+'>חול</option></select>'+(g.s!==g.s0?' <span class="hint">(you changed this)</span>':'')+(g.nt?'<div class="he" style="font-size:15px;margin-top:3px">'+esc(g.nt)+'</div>':'')+'</dd>'+
      '<dt>Syntax, by rule</dt><dd>'+syn+'</dd></dl><div class="grp"><button class="btn" data-act="closecard">Close</button>'+(Object.keys(store.ov).length?'<button class="link" data-act="resetov">Undo all my label changes</button>':'')+'</div></div>';
@@ -786,7 +810,8 @@ document.addEventListener('click',e=>{
     case 'fam':tog(S.fams,d.f);S.occ=null;render();break;
     case 'voice':tog(S.voices,d.c);S.occ=null;render();break;
     case 'unit':S.unit=d.u;render();break;
-    case 'corpus':S.corpus=d.c;setCorpus();S.occ=null;if(!inC(S.focus)){S.focus=S.corpus==='nev'?NT:S.corpus==='ket'?NK:0;S.sel=null;S.word=null;}render();break;
+    case 'slot':S.slot=d.s;setCorpus();S.occ=null;render();break;
+    case 'corpus':S.corpus=d.c;setCorpus();S.occ=null;if(!inC(S.focus)){S.focus=S.corpus==='nev'?NT:S.corpus==='lat'?NL:S.corpus==='ket'?NK:0;S.sel=null;S.word=null;}render();break;
     case 'measure':S.measure=d.m;render();break;
     case 'verse':openVerse(+d.v);break;
     case 'group':e.stopPropagation();openVerse(G[+d.g].v,+d.g);break;
