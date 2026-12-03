@@ -4,6 +4,8 @@ An interactive study of where and when each divine name is used in Tanakh: ה׳,
 
 **Live version:** https://claude.ai/artifact/VD9SYbsFwHaH5DCxNWhd98
 
+A project of Rabbi David Pardo. The theory under test, the method and the corrections are his. The tagging and the code were built with Claude.
+
 The frame is Rav Mordechai Breuer's שיטת הבחינות. There is no source criticism here. The working rule is that observation comes first: every name is tagged, every claim is turned into a prediction that could fail, and the counts are shown.
 
 ## What is covered
