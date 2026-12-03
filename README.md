@@ -55,7 +55,7 @@ Rebuild `site/data.json` from the source texts. This needs Python 3.9 or later a
 | `site/` | The explorer: one HTML page and its data file |
 | `pipeline/` | Scripts that turn the source texts into `site/data.json` |
 | `pipeline/labels*.py` | The hand work (see below) |
-| `pipeline/coding/` | The hand codings behind the claims, with the shuffled lists they were coded from |
+| `pipeline/coding/` | The hand codings behind the claims, with the shuffled lists they were coded from, and the tools used for the hand reading of נביאים אחרונים (`read_list.py`, `add_hand.py`) |
 | `explore/` | One-off analysis scripts kept for the record |
 | `tests/` | A browser click-through of every view |
 | `sources/` | The source texts, unchanged (see [SOURCES.md](SOURCES.md)) |
@@ -66,7 +66,7 @@ Rebuild `site/data.json` from the source texts. This needs Python 3.9 or later a
 2. `groups.py` finds each divine name by lemma and joins compounds (ה׳ אלהי ישראל is one name, not two).
 3. `bhsa.py` and `align.py` attach each name in the Prophets and the narrative books of כתובים to its clause in the ETCBC database, which says whether the clause is narration or speech.
 4. `speak3.py` works out the speaker, using the hand-labelled speech introductions. In poetry the speaker is set by rule (`labels5.py`): a psalm belongs to the name in its heading.
-5. In נביאים אחרונים the voice is set by rule (`speak6.py`) and formulas are found by rule in every book (`slots.py`). תרי עשר was then read by hand: the rule and the reading agree on 259 of 357 names (73%).
+5. Formulas are found by rule in every book (`slots.py`). In נביאים אחרונים a rule makes the first pass at the voice (`speak6.py`), and then every name outside the formulas and outside narration was read by hand: 1,342 names, of which the reading changed 361 (`labels6.HAND`).
 6. `build.py` assembles everything, runs the claims (`build_tests.py`) and the synoptic comparison (`synoptic.py`), and writes `site/data.json`.
 
 ## Where the hand work lives
@@ -79,7 +79,7 @@ These files are readings of the text, not computed results. They are the part mo
 | `labels2.py` | שמות כ״א to דברים: speakers by block, then corrected pasuk by pasuk |
 | `labels3.py` | יהושע to מלכים ב׳: 466 speech introductions, קודש/חול rulings, התגלויות, ברית and oath rows |
 | `labels4.py` | דברי הימים: 106 speech introductions and קודש/חול rulings |
-| `labels6.py` | נביאים אחרונים: the audience of each oracle (about 70 ranges), קודש/חול rulings, and the hand reading of תרי עשר (98 corrections to the rule) |
+| `labels6.py` | נביאים אחרונים: the audience of each oracle (about 70 ranges), קודש/חול rulings, and the hand reading of all fifteen books (the 361 names where the reading differs from the rule) |
 | `labels5.py` | The rest of כתובים: 101 speech introductions, the rules for poetry, and קודש/חול rulings (Aramaic included) |
 | `synoptic.py` (`TWINS`) | The hand list of twin passages |
 | `coding/t1*_codes.py` | Each divine act coded as help, harm, judgment or neither. The name was hidden and the order shuffled while coding |
@@ -91,7 +91,7 @@ Rulings on קודש and חול cite their source in a Hebrew note (for example �
 
 - Narrator versus speech in the Torah is hand-labelled. From יהושע on it comes from the ETCBC clause tags. The two methods agree on 1,596 of 1,603 names where they overlap (בראשית to במדבר).
 - Chapter, verse and פ/ס breaks follow the Leningrad Codex as published by the Open Scriptures Hebrew Bible. The פ/ס breaks differ in a few places from the Rambam's list.
-- In ישעיהו, ירמיהו and יחזקאל the split between a prophet speaking in God's name and in his own voice is by rule only, and the rule is right about three times in four.
+- In נביאים אחרונים the split between a prophet speaking in God's name and in his own voice was read from a few words of context around each name, not from the full passage. Close calls remain.
 - התגלויות and בריתות are not curated past מלכים ב׳.
 - "Claims tested" runs on eleven books (תורה and יהושע to מלכים ב׳).
 - תהלים has no פ/ס breaks in this edition, so each psalm is one unit.

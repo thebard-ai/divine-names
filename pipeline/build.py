@@ -149,9 +149,12 @@ for bk_, c1, v1, c2, v2, lab in L6.RANGES:              # second pass: read by h
     for g in gs:
         r_ = _ref6(g)
         if r_[0] == bk_ and (c1, v1) <= r_[1:] <= (c2, v2) and not (slots.slot(vs, g) in ('k', 'n', 'a', 'd')): RES[(g['vi'], g['i'])] = (tuple(lab.split(':', 1)) if ':' in lab else (lab, '')) + ('hand',)
-PILOT = {'read': 0, 'agree': 0, 'moved': {}}
+PILOT = {'read': 0, 'agree': 0, 'moved': {}, 'by': {}}
+_grp = lambda b: b if b in ('Isa', 'Jer', 'Ezek') else 'Twelve'
 for g in gs:
-    if vs[g['vi']]['b'] in L6.READ_BY_HAND and slots.slot(vs, g) not in ('k', 'n', 'a', 'd') and RES[(g['vi'], g['i'])][0] != 'N': PILOT['read'] += 1
+    b_ = vs[g['vi']]['b']
+    if b_ in L6.READ_BY_HAND and slots.slot(vs, g) not in ('k', 'n', 'a', 'd') and RES[(g['vi'], g['i'])][0] != 'N':
+        PILOT['read'] += 1; PILOT['by'].setdefault(_grp(b_), [0, 0])[0] += 1
 for k_, prev_, lab in L6.HAND:
     v_ = vs[vidx[k_]]; W_ = v_['w']
     hit = [g for g in byv[vidx[k_]] if (strip(W_[g['i'] - 1]['t']).replace('־', '') if g['i'] else '') == prev_ and slots.slot(vs, g) not in ('k', 'n', 'a', 'd')]
@@ -159,10 +162,11 @@ for k_, prev_, lab in L6.HAND:
     who_ = L6.PROPHET[v_['b']]; new = ('P', who_) if lab == 'P' else ('A', who_) if lab == 'a' else ('N', '') if lab == 'N' else tuple(lab.split(':', 1))
     for g in hit:
         old = RES[(g['vi'], g['i'])]
-        if old[0] != 'N' and old[:2] != new: PILOT['moved'][old[0] + '>' + new[0]] = PILOT['moved'].get(old[0] + '>' + new[0], 0) + 1
+        if old[0] != 'N' and old[:2] != new:
+            PILOT['moved'][old[0] + '>' + new[0]] = PILOT['moved'].get(old[0] + '>' + new[0], 0) + 1; PILOT['by'][_grp(v_['b'])][1] += 1
         RES[(g['vi'], g['i'])] = new + ('hand',)
 PILOT['agree'] = PILOT['read'] - sum(PILOT['moved'].values())
-print('pilot (תרי עשר): read', PILOT['read'], 'agree', PILOT['agree'], PILOT['moved'])
+print('hand reading: read', PILOT['read'], 'agree', PILOT['agree'], PILOT['moved'], {k: (v[0], v[0] - v[1]) for k, v in PILOT['by'].items()})
 for k_, lab in L6.VERSES.items():
     hit = sorted(byv[vidx[k_]], key=lambda g: g['i']); parts = lab.split(',')
 
