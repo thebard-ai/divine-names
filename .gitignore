@@ -1,0 +1,9 @@
+# rebuilt by build.sh
+pipeline/verses.json
+pipeline/bhsa.json
+pipeline/align.json
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+s5_*.png

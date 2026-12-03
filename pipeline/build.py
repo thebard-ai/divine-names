@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""Assemble data.json for the explorer.
+usage: build.py verses.json HebrewStrong.xml out_data.json
+"""
+import os; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PIPE = os.path.join(ROOT, 'pipeline')
+import sys, json, re, collections
+import xml.etree.ElementTree as ET
+sys.path.insert(0, PIPE)
+from groups import find_groups, strip, base
+import labels as LB
+
+vs = json.load(open(sys.argv[1]))
+BK = {'Gen': 'G', 'Exod': 'E', 'Lev': 'L', 'Num': 'N', 'Deut': 'D', 'Josh': 'Jos', 'Judg': 'Jdg', '1Sam': '1S', '2Sam': '2S', '1Kgs': '1K', '2Kgs': '2K', '1Chr': '1C', '2Chr': '2C'}
+BIDX = {b: i for i, b in enumerate(BK)}
+NEVIIM = ('Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs')
+KETUVIM = ('1Chr', '2Chr')
+LATER = NEVIIM + KETUVIM
+NT = sum(1 for v in vs if v['b'] not in LATER)   # Torah verses come first
+NK = sum(1 for v in vs if v['b'] not in KETUVIM)  # then the Former Prophets; דברי הימים last
+
+def key(v):
+    return f"{BK[v['b']]}{v['c']}:{v['v']}"
+
+vidx = {key(v): i for i, v in enumerate(vs)}
+
+# ---------- lexicon headwords
+heads = {}
+root = ET.parse(sys.argv[2]).getroot()
+for e in root.iter('{http://openscriptures.github.com/morphhb/namespace}entry'):
+    w = e.find('{http://openscriptures.github.com/morphhb/namespace}w')
+    if w is not None and w.text:
+        heads[e.get('id')[1:]] = strip(w.text)
+if not heads:
+    for e in root.iter():
+        if e.tag.endswith('entry'):
+            for w in e:
+                if w.tag.endswith('}w') or w.tag == 'w':
+                    heads[e.get('id')[1:]] = strip(w.text or '')
+                    break
+print('lexicon entries', len(heads))
+
+PFX = {'b': 'ב', 'l': 'ל', 'k': 'כ', 'm': 'מ', 'c': 'ו', 'd': 'ה', 's': 'ש', 'i': 'ה'}
+lem_index = {}
+lemmas = []
+def lem(l):
+    b = base(l)
+    if b not in lem_index:
+        lem_index[b] = len(lemmas)
+        lemmas.append([b, heads.get(b, PFX.get(b, b))])
+    return lem_index[b]
+
+for v in vs:
+    for w in v['w']:
+        w['li'] = lem(w['l'])
+
+# ---------- groups
+gs = find_groups(vs)
+# manual addition: Gen 18:3 אדני
+v183 = vidx['G18:3']
+for i, w in enumerate(vs[v183]['w']):
+    if strip(w['t']) == 'אדני':
+        gs.append({'vi': v183, 'i': i, 'n': 1, 'cat': 'ADONAI'})
+        break
+else:
+    raise SystemExit('Gen 18:3 adonai not found')
+v192 = vidx['G19:2']
+for i, w in enumerate(vs[v192]['w']):
+    if strip(w['t']) == 'אדני':
+        gs.append({'vi': v192, 'i': i, 'n': 1, 'cat': 'ADONAI'})
+        break
+else:
+    raise SystemExit('Gen 19:2 adonai not found')
+gs.sort(key=lambda g: (g['vi'], g['i']))
+
+byv = collections.defaultdict(list)
+for g in gs:
+    byv[g['vi']].append(g)
+
+# speakers
+for k, lab in LB.SPEAKERS.items():
+    assert k in vidx, 'bad verse ' + k
+    grp = byv.get(vidx[k])
+    assert grp, 'no groups in ' + k
+    parts = lab.split(',')
+    if len(parts) == 1:
+        parts = parts * len(grp)
+    assert len(parts) == len(grp), f'{k}: {len(parts)} labels for {len(grp)} groups'
+    for g, p in zip(grp, parts):
+        if ':' in p:
+            g['sc'], g['sw'] = p.split(':', 1)
+        else:
+            g['sc'], g['sw'] = p, ''
+for g in gs:
+    g.setdefault('sc', 'N'); g.setdefault('sw', '')
+    g['s'] = 'K'; g['k'] = ''; g['nt'] = ''
+for (k, gi), (st, kind, note) in LB.STATUS.items():
+    assert k in vidx, 'bad status verse ' + k
+    grp = byv[vidx[k]]
+    assert gi < len(grp), f'status {k} idx {gi}'
+    grp[gi]['s'], grp[gi]['k'], grp[gi]['nt'] = st, kind, note
+
+# ---------- the rest of the Torah: speakers by block, then by pasuk
+import labels2 as L2
+def is_new(v): return v['b'] in ('Lev', 'Num', 'Deut') or (v['b'] == 'Exod' and v['c'] >= 21)
+def rng(v):
+    lab = 'N'
+    for bb, c1, v1, c2, v2, l in L2.RANGES:
+        if BK[v['b']] == bb and (c1, v1) <= (v['c'], v['v']) <= (c2, v2): lab = l
+    return lab
+def intro(g):
+    W = vs[g['vi']]['w']
+    if g['i'] > 4 or any(x['i'] < g['i'] for x in byv[g['vi']]): return False
+    return any(base(W[j]['l']) in ('559', '1696', '7121') and re.match(r'V.w3ms', W[j]['p']) for j in range(0, min(3, g['i'])))
+for g in gs:
+    v = vs[g['vi']]; g['q'] = 0
+    if not is_new(v): continue
+    lab = rng(v)
+    if lab.startswith('G') and intro(g): lab = 'N'
+    g['sc'], g['sw'] = lab.split(':', 1) if ':' in lab else (lab, '')
+    g['q'] = 1
+for k, lab in L2.VERSES.items():
+    assert k in vidx, 'bad verse ' + k
+    grp = byv[vidx[k]]; parts = lab.split(',')
+    if len(parts) == 1: parts = parts * len(grp)
+    assert len(parts) == len(grp), k
+    for g, p in zip(grp, parts):
+        g['sc'], g['sw'] = p.split(':', 1) if ':' in p else (p, '')
+        g['q'] = 0
+for g in gs: g['q'] = 0   # every block label has now been read pasuk by pasuk
+for k, surf, st_, kind, note in L2.ST:
+    hit = [g for g in byv[vidx[k]] if strip(vs[g['vi']]['w'][g['i']]['t']) == surf]
+    assert hit, f'status: {surf} not in {k}'
+    for g in hit: g['s'], g['k'], g['nt'] = st_, kind, note
+
+# ---------- יהושע – מלכים ב׳: narrator vs speech from ETCBC, speakers by hand (labels3), then קודש / חול
+import speak3, labels3 as L3, labels4 as L4
+_, RES = speak3.resolve()
+for g in gs:
+    v = vs[g['vi']]
+    if v['b'] not in LATER: continue
+    g['sc'], g['sw'], g['how'] = RES[(g['vi'], g['i'])]
+    W = v['w']; j = g['i'] + g['n']
+    if g['cat'] == 'ELOHIM' and j < len(W) and base(W[j]['l']) == '312':
+        g['s'], g['k'], g['nt'] = 'C', 'gods', 'אלהים אחרים'
+for k, surf, st_, kind, note in L3.ST + L4.ST:
+    nth = None
+    if '#' in surf: surf, nth = surf.split('#'); nth = int(nth)
+    hit = [g for g in byv[vidx[k]] if strip(vs[g['vi']]['w'][g['i']]['t']) == surf]
+    assert hit, f'status: {surf} not in {k}'
+    if nth: hit = [hit[nth - 1]]
+    for g in hit: g['s'], g['k'], g['nt'] = st_, kind, note
+
+# ---------- syntax heuristics
+def is_verb(w, allow=('p', 'q', 'i', 'w', 'j', 'c', 'r')):
+    p = w['p']
+    if not p.startswith('V') or len(p) < 3:
+        return False
+    t = p[2]
+    if t not in allow:
+        return False
+    if t in 'pqiwj':
+        return len(p) > 3 and p[3] == '3'
+    return True
+
+PREPS = {'b', 'l', 'k', 'm'}
+for g in gs:
+    W = vs[g['vi']]['w']
+    i, n = g['i'], g['n']
+    first = W[i]
+    prev = W[i - 1] if i > 0 else None
+    prev2 = W[i - 2] if i > 1 else None
+    nxt = W[i + n] if i + n < len(W) else None
+    role, vb, hd = 'x', -1, -1
+    pre = [p for p in first['pre'] if p in PREPS]
+    has_rd = first['p'].startswith('Rd')  # not used; pos is main segment
+    if prev is not None and prev['p'].startswith('N') and prev['p'].endswith('c') and not prev['suf'] \
+            and base(prev['l']) not in ('3068', '430', '410', '136'):
+        role, hd = 'g', prev['li']
+    elif pre:
+        role, hd = 'p', lem(pre[0])
+    elif prev is not None and prev['p'].startswith('R') and not prev['suf']:
+        role, hd = 'p', prev['li']
+    elif prev is not None and base(prev['l']) == '853' and not prev['suf']:
+        role = 'o'
+    elif prev is not None and is_verb(prev):
+        role, vb = 's', prev['li']
+    elif prev is not None and prev['suf'] and prev['p'][:1] in ('R', 'T') and prev2 is not None and is_verb(prev2):
+        role, vb = 's', prev2['li']
+    elif nxt is not None and is_verb(nxt, allow=('p', 'q', 'i', 'w', 'j', 'r')):
+        role, vb = 's', nxt['li']
+    g['r'], g['vb'], g['hd'] = role, vb, hd
+    # form of an elohim/el token (last token of the group carries it)
+    last = W[i + n - 1]
+    f = ''
+    if base(last['l']) in ('430', '410'):
+        if last['suf']:
+            f = 'x'
+        elif last['p'].endswith('c'):
+            f = 'c'
+        elif last['art']:
+            f = 'd'
+        else:
+            f = 'a'
+    g['f'] = f
+
+# ---------- brit / oath rows
+BRIT_PRIORITY = ['3772', '6965', '6565', '2142', '8104', '5414']
+DIVINE_OATHS = {'G22:16', 'G24:7', 'G26:3', 'G50:24', 'E13:5', 'E13:11'}
+def episode(k):
+    b = k[0]; c = int(k[1:].split(':')[0])
+    if k in LB.BRIT_V: return LB.BRIT_V[k]
+    if (b, c) in LB.BRIT_C: return LB.BRIT_C[(b, c)], 'divine'
+    for eb, c1, c2, label, kind in LB.BRIT_EPISODES:
+        if eb == b and c1 <= c <= c2:
+            return label, kind
+    return '', ''
+brit = []
+for vi, v in enumerate(vs):
+    if v['b'] in KETUVIM: continue      # the brit ledger is not curated for דברי הימים yet
+    k = key(v); nev = v['b'] in NEVIIM
+    for i, w in enumerate(v['w']):
+        b = base(w['l'])
+        if b == '1285':
+            cands = [(j, x) for j, x in enumerate(v['w']) if base(x['l']) in BRIT_PRIORITY and x['p'].startswith('V')]
+            near = sorted((abs(j - i), j, x) for j, x in cands if abs(j - i) <= 2)
+            before = sorted((i - j, j, x) for j, x in cands if j < i)
+            after = sorted((j - i, j, x) for j, x in cands if j > i)
+            pick = near or before or after
+            best = pick[0][2]['li'] if pick else -1
+            if nev:
+                label, kind = L3.ARK if (i > 0 and base(v['w'][i - 1]['l']) == '727') else L3.BRIT3.get(k, ('', ''))
+            else:
+                label, kind = episode(k)
+            assert label, 'no episode for brit at ' + k
+            brit.append({'v': vi, 'i': i, 't': 'b', 'vb': best, 'ep': label, 'kd': kind})
+        elif b == '7650' and w['p'].startswith('V'):
+            brit.append({'v': vi, 'i': i, 't': 'o', 'vb': w['li'], 'ep': '',
+                         'kd': ('divine' if k in L3.DIVINE_OATHS3 else 'human') if nev else ('divine' if (k in DIVINE_OATHS or (is_new(v) and k not in LB.HUMAN_OATHS_NEW)) else 'human')})
+
+# ---------- parshiyot
+par = [[name, vidx[f'{b}{c}:{v}']] for name, b, c, v in LB.PARSHIYOT]
+par += [[n, vidx[f'{c}1:1']] for n, c in (('יהושע', 'Jos'), ('שופטים', 'Jdg'), ('שמואל א׳', '1S'), ('שמואל ב׳', '2S'), ('מלכים א׳', '1K'), ('מלכים ב׳', '2K'), ('דברי הימים א׳', '1C'), ('דברי הימים ב׳', '2C'))]
+
+# ---------- pairs: resolve to verse indices
+def resolve(segs):
+    out = []
+    for b, c1, v1, c2, v2, part in segs:
+        a, z = vidx[f'{b}{c1}:{v1}'], vidx[f'{b}{c2}:{v2}']
+        assert a <= z
+        out.append([a, z, part])
+    return out
+pairs = []
+for p in LB.PAIRS:
+    pairs.append({'id': p['id'], 'title': p['title'], 'src': p['src'],
+                  'a': {'label': p['a']['label'], 'segs': resolve(p['a']['segs'])},
+                  'b': {'label': p['b']['label'], 'segs': resolve(p['b']['segs'])}})
+
+# ---------- revelations and knowledge
+def phrase(spec):
+    if not spec:
+        return None
+    k, w1, w2 = spec
+    vi = vidx[k]; W = [strip(w['t']) for w in vs[vi]['w']]
+    assert w1 in W, f'{k}: {w1} not in {W}'
+    a = W.index(w1)
+    rest = [j for j in range(a, len(W)) if W[j] == w2]
+    assert rest, f'{k}: {w2} not after {w1} in {W}'
+    return [vi, a, rest[0] + 1]
+rev = []
+ALL_LANES = LB.LANES + L3.LANES3
+def phrase_soft(spec, rid):
+    try: return phrase(spec)
+    except AssertionError as ex:
+        print('PHRASE?', rid, ex); return None
+for rid, lane, to, s, e, mode, trig, resp, note in LB.REVELATIONS:
+    assert s in vidx and e in vidx and vidx[s] <= vidx[e], rid
+    rev.append([rid, LB.LANES.index(lane), to, vidx[s], vidx[e], mode, phrase(trig), phrase(resp), note])
+for rid, lane, to, s, e, mode, trig, resp, note in L3.REVELATIONS3:
+    assert s in vidx and e in vidx and vidx[s] <= vidx[e], rid
+    rev.append([rid, ALL_LANES.index(lane), to, vidx[s], vidx[e], mode, phrase_soft(trig, rid), phrase_soft(resp, rid), note])
+know = [[vidx[k], who, grp, neg] for k, who, grp, neg in LB.KNOW + L3.KNOW3]
+for k, *_ in LB.KNOW + L3.KNOW3:
+    assert any(base(w['l']) == '3045' for w in vs[vidx[k]]['w']), 'no yada in ' + k
+gknow = [vidx[k] for k in LB.GOD_KNOWS + L3.GOD_KNOWS3]
+
+# ---------- claims tested
+import build_tests
+for g in gs: g.setdefault('s','K')
+build_tests.REVS = rev
+tests = build_tests.make_tests(vs[:NK], [g for g in gs if g['vi'] < NK], vidx)   # the claims stay on the eleven books
+
+# ---------- output
+out = {
+    'v': [[BIDX[v['b']], v['c'], v['v'], v['end'],
+           [[w['t'], w['li'], w['j']] if w['j'] else [w['t'], w['li']] for w in v['w']]] for v in vs],
+    'L': lemmas,
+    'g': [[g['vi'], g['i'], g['n'], g['cat'], g['s'], g['k'], g['nt'], g['sc'], g['sw'], g['r'], g['vb'], g['hd'], g['f'], g.get('q', 0)] for g in gs],
+    'par': par,
+    'pairs': pairs,
+    'brit': [[b['v'], b['i'], b['t'], b['vb'], b['ep'], b['kd']] for b in brit],
+    'rev': rev, 'lanes': ALL_LANES, 'nlt': len(LB.LANES), 'know': know, 'gknow': gknow,
+    'tests': tests, 'nt': NT, 'nk': NK,
+}
+json.dump(out, open(sys.argv[3], 'w'), ensure_ascii=False, separators=(',', ':'))
+
+# ---------- report
+print('groups', len(gs))
+print('cats', dict(collections.Counter(g['cat'] for g in gs)))
+print('status', dict(collections.Counter(g['s'] for g in gs)))
+print('speaker class', dict(collections.Counter(g['sc'] for g in gs)))
+print('roles', dict(collections.Counter(g['r'] for g in gs)))
+print('forms', dict(collections.Counter(g['f'] for g in gs)))
+vc = collections.Counter((g['cat'].split('_')[0], lemmas[g['vb']][1]) for g in gs if g['vb'] >= 0)
+
+hc = collections.Counter((g['cat'].split('_')[0], lemmas[g['hd']][1]) for g in gs if g['r'] == 'g')
+
+print('brit rows', len(brit))
+import os
+print('bytes', os.path.getsize(sys.argv[3]))
+
+# ---------- synoptic pairs: דברי הימים beside שמואל and מלכים (computed from the finished data)
+import synoptic
+_d = json.load(open(sys.argv[3], encoding='utf8'))
+_pairs, _blocks, _cmp = synoptic.run(_d)
+_d['syn'] = {'pairs': _pairs, 'blocks': _blocks, 'cmp': _cmp}
+json.dump(_d, open(sys.argv[3], 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+print('synoptic: pesukim', len(_pairs), 'passages', len(_blocks), 'name comparisons', len(_cmp))
