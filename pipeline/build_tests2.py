@@ -180,8 +180,120 @@ def make(vs, gs, NT, NL, NK, prophet, old_tests=()):
            'notes': ['The cases against the rule are worth reading: open “To other outsiders” below. They include לוט to his sons-in-law, the servants of פרעה, מצרים at the sea and the פלשתים asking what to do with ארון ה׳.',
                      f"בלעם is the hard case. He and בלק account for {sum(1 for i in its if i['code'] == 'O' and i['note'] in ('בלעם', 'בלק') and gs[i['g']]['cat'] in YISH)} of the {c_} times ה׳ is said between outsiders; the Torah has ה׳ speak to בלעם directly, so he is no ordinary outsider."],
            'codes': LAB, 'items': its}
+    # ---------- 27: claim 1 (mercy and judgment) in נביאים אחרונים and כתובים, coded by hand
+    extra = []
+    import json as _json, os as _os, sys as _sys, math as _math
+    _cd = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'coding')
+    if _cd not in _sys.path: _sys.path.insert(0, _cd)
+    import t1r_codes
+    _order = _json.load(open(_os.path.join(_cd, 't1r_order.json'))); _codes = ''.join(t1r_codes.CODES.split())
+    assert len(_order) == len(_codes) == 857, (len(_order), len(_codes))
+    T1R = dict(zip(_order, _codes))
+    HEB27 = {'Isa': 'ישעיהו', 'Jer': 'ירמיהו', 'Ps': 'תהלים', 'Job': 'איוב', '1Chr': 'דברי הימים', '2Chr': 'דברי הימים', 'Lam': 'איכה'}
+    def fam27(g):
+        if isY(g) or g['cat'] == 'YAH': return 'ה׳ (all forms)'
+        if g['cat'] == 'ELOHIM': return 'אלהים' if g['f'] not in ('c', 'x') else None
+        if g['cat'] == 'ADONAI': return 'אדני alone'
+        if g['cat'] in ('EL', 'ELOAH', 'SHADDAI'): return 'אל · אלוה · שדי'
+        return None
+    T27 = collections.defaultdict(collections.Counter); its27 = []; psc = collections.Counter(); seen27 = 0
+    for gi, g in enumerate(gs):
+        v = vs[g['vi']]; k = f"{v['b']}{v['c']}:{v['v']}#{g['i']}"
+        if k not in T1R: continue
+        seen27 += 1; cd = T1R[k]; its27.append({'g': gi, 'code': cd})
+        f = fam27(g)
+        if cd == 'X' or not f: continue
+        pn = 'נביאים אחרונים' if g['vi'] < NK else 'כתובים'
+        bk = HEB27.get(v['b']) or ('יחזקאל and תרי עשר' if g['vi'] < NK else 'The rest of כתובים')
+        T27[(pn, f)][cd] += 1; T27[(bk, f)][cd] += 1
+        if v['b'] == 'Lam': pass
+        if v['b'] == 'Ps': psc[(f, 42 <= v['c'] <= 83)] += 1
+    assert seen27 == 857, seen27
+    n27 = lambda c: sum(c.values()); hard27 = lambda c: c['D'] + c['B'] + c['J']
+    pc27 = lambda a, b: f"{a} ({round(100 * a / b)}%)" if b else ''
+    rows27 = []
+    for sc in ('נביאים אחרונים', 'ישעיהו', 'ירמיהו', 'יחזקאל and תרי עשר', 'כתובים', 'תהלים', 'איוב', 'איכה', 'דברי הימים', 'The rest of כתובים'):
+        for f in ('ה׳ (all forms)', 'אלהים', 'אדני alone', 'אל · אלוה · שדי'):
+            c = T27[(sc, f)]; n = n27(c)
+            if n >= 8 or (sc == 'איכה' and n >= 5): rows27.append([sc, f, n, pc27(c['H'], n), pc27(c['D'], n), pc27(c['B'], n), c['J'], pc27(c['N'], n)])
+    def fisher27(a, b, c, d_):
+        n = a + b + c + d_; r1 = a + b; c1 = a + c
+        p = lambda x: _math.comb(r1, x) * _math.comb(n - r1, c1 - x) / _math.comb(n, c1)
+        p0 = p(a); return sum(p(x) for x in range(max(0, c1 - (n - r1)), min(r1, c1) + 1) if p(x) <= p0 * (1 + 1e-9))
+    Yn, En = 'ה׳ (all forms)', 'אלהים'
+    sh = lambda sc, f, k: round(100 * T27[(sc, f)][k] / n27(T27[(sc, f)]))
+    psY, psE = T27[('תהלים', Yn)], T27[('תהלים', En)]; chY, chE = T27[('דברי הימים', Yn)], T27[('דברי הימים', En)]
+    p_ps = fisher27(psY['H'], n27(psY) - psY['H'], psE['H'], n27(psE) - psE['H']); p_ch = fisher27(chY['H'], n27(chY) - chY['H'], chE['H'], n27(chE) - chE['H'])
+    adn = T27[('נביאים אחרונים', 'אדני alone')] + T27[('כתובים', 'אדני alone')]; isa_a = T27[('ישעיהו', 'אדני alone')]; lam_a = T27[('איכה', 'אדני alone')]
+    jb = T27[('איוב', 'אל · אלוה · שדי')]; jbY = T27[('איוב', Yn)]
+    nx27 = sum(1 for i in its27 if i['code'] == 'X')
+    extra.append({'id': 't27', 'n': 27, 'title': 'Claim 1 in נביאים אחרונים and כתובים: is ה׳ mercy and אלהים judgment?',
+        'verdict': 'Fails: the acts follow the book, not the name',
+        'source': 'Claim 1, carried to נביאים אחרונים and כתובים and coded by hand',
+        'claim': 'Where the text says ה׳ it speaks of mercy, and where it says אלהים it speaks of judgment.',
+        'prediction': 'Among the acts of ה׳, helping should far outweigh harming and judging; among the acts of אלהים, the reverse. And the share should hold from book to book, since the claim is about the name.',
+        'method': f"Every clause in נביאים אחרונים and כתובים where a sacred name is the subject of a verb other than a verb of speech: 857 clauses. Each was coded by hand the way claim 1 was: the name blanked, the book hidden, the order shuffled, by what the act does to its object. {nx27} were set aside because the name is not the one acting (יראי ה׳, a petition in the imperative, a rhetorical question, a denial, a claim put in the mouth of the wicked). Wishes and promises were coded by the act they name.",
+        'headline': f"The share of its acts in which ה׳ helps is {sh('תהלים', Yn, 'H')}% in תהלים and {sh('ישעיהו', Yn, 'H')}% in ישעיהו, but {sh('ירמיהו', Yn, 'H')}% in ירמיהו, where it harms more often than it helps ({sh('ירמיהו', Yn, 'D')}%). In דברי הימים, where both names act side by side, ה׳ helps in {sh('דברי הימים', Yn, 'H')}% and אלהים in {sh('דברי הימים', En, 'H')}% ({odds(p_ch)} by chance).",
+        'table': {'cols': ['Part or book', 'Name', 'Acts', 'Helps', 'Harms', 'Saves by striking', 'Judges', 'Neither'], 'rows': rows27},
+        'notes': [f"תהלים looks like support for the claim: ה׳ helps in {sh('תהלים', Yn, 'H')}% and אלהים in {sh('תהלים', En, 'H')}% (odds {odds(p_ps)}). But the two names do not stand side by side there. {psc[(En, True)]} of the {n27(psE)} acts of אלהים are in psalms 42–83, and {psc[(Yn, False)]} of the {n27(psY)} acts of ה׳ are outside them. The gap is between two collections of psalms, so it cannot be credited to the name.",
+                  f"אלהים alone is almost never the subject of an act in נביאים אחרונים (only {n27(T27[('נביאים אחרונים', En)])} cases), so the claim cannot be tested there at all. In כתובים as a whole ה׳ harms in {sh('כתובים', Yn, 'D')}% of its acts and אלהים in {sh('כתובים', En, 'D')}%.",
+                  f"The harsh name in these books is one the claim does not mention. אדני alone harms in {adn['D']} of its {n27(adn)} acts: {isa_a['D']} of {n27(isa_a)} in ישעיהו and {lam_a['D']} of {n27(lam_a)} in איכה.",
+                  f"In איוב the names of the dialogues (אל, אלוה, שדי) harm in {jb['D']} of {n27(jb)} acts and help in {jb['H']}. The name of the frame, ה׳, helps in {jbY['H']} of {n27(jbY)}.",
+                  'Poetry is harder to code than narrative, and one reader did all of it. No second reader has checked this coding, so read differences of a few points as nothing.'],
+        'codes': {'H': 'helps', 'D': 'harms', 'B': 'saves one side by striking the other', 'J': 'judges', 'N': 'neither', 'X': 'not an act (set aside)'}, 'items': its27})
+    # ---------- 28: אחר and אחרי across the rest of Tanakh, by rule
+    strip_ = lambda t: ''.join(ch for ch in t if '\u05d0' <= ch <= '\u05ea')
+    cls = collections.defaultdict(collections.Counter)
+    for vi in range(NL, len(vs)):
+        W = vs[vi]['w']
+        for i, w in enumerate(W):
+            if base(w['l']) != '310': continue
+            t_ = strip_(w['t'])
+            form = 'אחרי' if t_.endswith('אחרי') else 'אחר' if t_.endswith('אחר') else None
+            if not form or i + 1 >= len(W): continue
+            nx = W[i + 1]; nl = base(nx['l']); np_ = nx['p']
+            prevmotion = i > 0 and base(W[i - 1]['l']) in ('1980', '7291', '935', '3318', '5186', '2181', '7725', '1692')
+            k = 'place' if (prevmotion or t_.startswith('מ')) else 'כן' if nl == '3651' else 'verb' if (np_.startswith('V') and not np_.startswith(('Vqc', 'Vpc', 'Vhc', 'VNc'))) else 'inf' if np_.startswith('V') else 'noun'
+            cls[k][form] += 1
+    LABK = {'verb': 'A finite verb', 'כן': 'כן', 'inf': 'An infinitive', 'noun': 'A noun or name (in time)', 'place': 'Following or pursuing (in place)'}
+    rows28 = [[LABK[k], cls[k]['אחר'], cls[k]['אחרי']] for k in ('verb', 'כן', 'inf', 'noun', 'place')]
+    extra.append({'id': 't28', 'n': 28, 'title': 'Claim 8 in the rest of Tanakh: אחר and אחרי',
+        'verdict': 'Looser here: אחרי spreads, including אחרי כן',
+        'source': 'Claim 8, carried to נביאים אחרונים and כתובים by rule',
+        'claim': 'R. Huna: אחר is soon after and אחרי long after. R. Yudan: the reverse. Claim 8 found that neither holds and that what follows the word decides its form.',
+        'prediction': 'If grammar decides, then here too אחר should stand before a finite verb and אחרי before a noun, a name or an infinitive, whatever the distance in time.',
+        'method': 'Every unsuffixed אחר and אחרי in נביאים אחרונים and כתובים, sorted by rule according to the word that follows. “In place” means a verb of motion or pursuit just before it, or the form מאחרי.',
+        'headline': f"Before a finite verb: אחר {cls['verb']['אחר']}, אחרי {cls['verb']['אחרי']}. Before a noun or name: אחר {cls['noun']['אחר']}, אחרי {cls['noun']['אחרי']}. Before an infinitive: אחר {cls['inf']['אחר']}, אחרי {cls['inf']['אחרי']}.",
+        'table': {'cols': ['What follows', 'אחר', 'אחרי'], 'rows': rows28}, 'notes': ['Sorted by rule only; no case was read by hand.'], 'codes': {}, 'items': []})
+    # ---------- 29: claim 2 (וה׳) in נביאים אחרונים and כתובים, read by hand
+    T2R = [x.split('=') for x in ("Isa3:17=D Isa31:3=D Isa53:6=D Isa53:10=D Isa58:9=H Jer10:10=N Jer11:17=S Jer11:18=S Jer11:20=J Jer14:10=J Jer20:11=H Jer20:12=J Jer47:7=S "
+        "Ezek13:6=N Ezek22:28=N Ezek35:10=N Hos12:6=N Joel2:11=N Joel4:16=N Joel4:16=H Joel4:21=N Amos3:6=D Jonah1:4=D Mic2:13=H Hab2:20=N Zech9:14=H "
+        "Ps9:8=J Ps27:10=H Ps34:7=H Ps34:18=H Ps55:17=H Ps96:5=N Ps118:13=H Ps125:2=H Prov16:9=N Prov25:22=J Job1:21=D Job42:10=H Job42:12=H Ruth1:21=D "
+        "1Chr11:9=H 1Chr14:17=H 1Chr16:26=N 1Chr19:13=N 2Chr1:1=H 2Chr18:22=S 2Chr18:31=H 2Chr20:17=H 2Chr24:24=D").split()]
+    T2RN = {'Jer11:17': 'a verdict: דבר עליך רעה', 'Jer47:7': 'a command to the sword', '2Chr18:22': 'follows the scene of the heavenly court', 'Jer11:18': 'makes the plot known'}
+    its29 = []; c29 = collections.defaultdict(collections.Counter); q = 0
+    for gi, g in enumerate(gs):
+        v = vs[g['vi']]
+        if g['vi'] < NL or g['s'] == 'C' or not isY(g) or not strip_(v['w'][g['i']]['t']).startswith('ויהוה'): continue
+        ref, cd = T2R[q]; assert ref == f"{v['b']}{v['c']}:{v['v']}", (ref, v['b'], v['c'], v['v']); q += 1
+        its29.append({'g': gi, 'code': cd, 'note': T2RN.get(ref, '')}); c29['נביאים אחרונים' if g['vi'] < NK else 'כתובים'][cd] += 1
+    assert q == len(T2R), q
+    LAB29 = {'H': 'helps', 'D': 'strikes', 'S': 'speaks', 'J': 'judges or repays', 'N': 'a state, or neither'}
+    na29, ke29 = c29['נביאים אחרונים'], c29['כתובים']; hardn = na29['D'] + na29['J']; hardk = ke29['D'] + ke29['J']
+    extra.append({'id': 't29', 'n': 29, 'title': 'Claim 2 in נביאים אחרונים and כתובים: is “וה׳” He and His court?',
+        'verdict': 'Not a rule here either',
+        'source': 'Claim 2, carried to נביאים אחרונים and כתובים and read by hand',
+        'claim': 'Wherever the text says וה׳, it means He and His court: a verdict is being carried out.',
+        'prediction': 'What follows וה׳ should be a judgment or a blow far more often than what follows the name without the ו.',
+        'method': f"All {len(its29)} places in נביאים אחרונים and כתובים where the name appears as וה׳, each read and coded by what follows it.",
+        'headline': f"נביאים אחרונים: of {n27(na29)}, {na29['D']} strike and {na29['J']} judge ({round(100 * hardn / n27(na29))}%), {na29['H']} help, {na29['S']} speak, {na29['N']} are neither. כתובים: of {n27(ke29)}, {ke29['D']} strike and {ke29['J']} judge ({round(100 * hardk / n27(ke29))}%), and {ke29['H']} help.",
+        'table': {'cols': ['What follows וה׳', 'נביאים אחרונים', 'כתובים'], 'rows': [[LAB29[k_], na29[k_], ke29[k_]] for k_ in ('H', 'D', 'S', 'J', 'N')]},
+        'notes': [f"Set against claim 27: among all the acts of ה׳, {sh('נביאים אחרונים', Yn, 'D')}% harm in נביאים אחרונים and {sh('כתובים', Yn, 'D')}% in כתובים. The form וה׳ strikes in {round(100 * na29['D'] / n27(na29))}% and {round(100 * ke29['D'] / n27(ke29))}%, so it does not stand out.",
+                  'In תהלים the form וה׳ marks the turn to rescue: זה עני קרא וה׳ שמע, דחה דחיתני לנפל וה׳ עזרני, כי אבי ואמי עזבוני וה׳ יאספני. The ו sets ה׳ against what came before it, and what came before is trouble.',
+                  'The cases that do fit the reading are verdicts: ירמיהו י״א:י״ז, and the heavenly court of מיכיהו in דברי הימים ב׳ י״ח:כ״ב.'],
+        'codes': LAB29, 'items': its29})
     reframe(vs, old_tests)
-    return [t22, t23, t24, t25, t26]
+    return [t22, t23, t24, t25, t26] + extra
 
 def reframe(vs, tests):
     """Results are reported by book and by part of Tanakh, never by the order in which the text was worked through."""
@@ -216,15 +328,34 @@ def reframe(vs, tests):
         rows = [[n] + list(cnt(b)) for n, b in GR] + [['— ' + n] + list(cnt(b)) for n, b in PARTS]
         dirs = {r[0]: (r[4], r[5]) for r in t['table']['rows']}
         R = {r[0]: r for r in rows}
+        # direction of speech in נביאים אחרונים and כתובים, coded by hand with the pronoun blanked
+        import json as _json, os as _os, sys as _sys
+        _cd = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'coding')
+        if _cd not in _sys.path: _sys.path.insert(0, _cd)
+        import t13r_codes
+        _rows = _json.load(open(_os.path.join(_cd, 't13r_rows.json'), encoding='utf8')); _cds = ''.join(t13r_codes.CODES.split()); assert len(_rows) == len(_cds) == 714
+        at = {}; LATE = set(PARTS[2][1]) | set(PARTS[3][1]); NAset = set(PARTS[2][1])
+        for vi, v in enumerate(vs):
+            if v['b'] in LATE:
+                for i, w in enumerate(v['w']):
+                    if base(w['l']) in ('589', '595'): at[f"{v['b']}{v['c']}:{v['v']}#{i}"] = (vi, i, v['b'])
+        assert len(at) == 714 and all(k in at for k, f in _rows)
+        D13 = collections.defaultdict(collections.Counter); old_n = len(t['items'])
+        for (k, f), cd in zip(_rows, _cds):
+            vi, i, b = at[k]; t['items'].append({'v': vi, 'i': i, 'n': 1, 'code': cd, 'note': f})
+            D13[('נביאים אחרונים' if b in NAset else 'כתובים', cd)][f] += 1; D13[('both', cd)][f] += 1
+        t['codes'] = dict(t['codes'], M='narrating his own story')
+        fr = lambda p, cd: f"{D13[(p, cd)]['אנכי']} of {sum(D13[(p, cd)].values())}"
         t['verdict'] = 'The word follows the book, not the direction of speech'
-        t['method'] = 'Every אני and אנכי in Tanakh, counted by book, by rule. In the Torah and נביאים ראשונים each one was also coded by hand for who is speaking to whom (519 cases); those codings are the cases listed below.'
+        t['method'] = f'Every אני and אנכי in Tanakh, counted by book, by rule. Each one outside the automatic cases was also coded by hand for who is speaking to whom: {old_n} in the Torah and נביאים ראשונים, and all 714 in נביאים אחרונים and כתובים, those with the pronoun blanked. The codings are the cases listed below.'
         t['headline'] = (f"Which “I” is written depends on the book. ויקרא has אני {R['ויקרא'][1]} times and אנכי never. דברים has אנכי in {R['דברים'][3]}. יחזקאל has אני {R['יחזקאל'][1]} times and אנכי {R['יחזקאל'][2]}. "
                          f"By part, the share of אנכי falls: {R['— תורה'][3]} in the Torah, {R['— נביאים ראשונים'][3]} in נביאים ראשונים, {R['— נביאים אחרונים'][3]} in נביאים אחרונים and {R['— כתובים'][3]} in כתובים. "
-                         f"The direction of speech does not predict the word. In the Torah אנכי is {dirs['speaking up'][0]} when speaking up and {dirs['speaking down'][0]} when speaking down; in נביאים ראשונים it is {dirs['speaking up'][1]} and {dirs['speaking down'][1]}.")
+                         f"The direction of speech does not predict the word. In the Torah אנכי is {dirs['speaking up'][0]} when speaking up and {dirs['speaking down'][0]} when speaking down; in נביאים ראשונים it is {dirs['speaking up'][1]} and {dirs['speaking down'][1]}; in נביאים אחרונים it is {fr('נביאים אחרונים', 'U')} and {fr('נביאים אחרונים', 'D')}; in כתובים it is {fr('כתובים', 'U')} and {fr('כתובים', 'D')}.")
         t['table'] = {'cols': ['Book or part', 'אני', 'אנכי', 'Share אנכי'], 'rows': rows}
         t['notes'] = [n for n in t.get('notes', []) if 'lesson for the method' not in n and 'sample' not in n] + [
             'The two books that never or almost never say אנכי are ויקרא and יחזקאל, both priestly in subject. דברים, which is nearly all אנכי, is one speaker addressing the people. The register reading may still hold inside a single book; across books the book decides.',
-            f"God speaking: אנכי is {dirs['God speaking'][0]} in the Torah and {dirs['God speaking'][1]} in נביאים ראשונים."]
+            f"God speaking: אנכי is {dirs['God speaking'][0]} in the Torah, {dirs['God speaking'][1]} in נביאים ראשונים, {fr('נביאים אחרונים', 'G')} in נביאים אחרונים and {fr('כתובים', 'G')} in כתובים.",
+            f"Two settings almost never take אנכי in the later books. A man telling his own story (יחזקאל, דניאל, עזרא, נחמיה) says אני every time: {fr('both', 'M')}. A speaker talking to himself, as קהלת does, says אנכי in {fr('both', 'S')}. אנכי survives there in dialogue: {fr('both', 'P')} between peers, most of them in איוב."]
     for t in tests:
         sub(t, [(' This is the first test run on the wider text.', ''), ('The wider text adds only two', 'Outside ' + UNIT + ' there are only two more'), ('the wider text adds others', 'later books add others'),
                 ('The original 247', 'The 247 in ' + UNIT), ('All eleven books', 'תורה and נביאים ראשונים'), ('all eleven books', 'the Torah and נביאים ראשונים'), ('the eleven books', 'the Torah and נביאים ראשונים'), ('the wider text', 'the other books')])

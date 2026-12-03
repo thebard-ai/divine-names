@@ -164,6 +164,7 @@ for k_, prev_, lab in L6.HAND:
         old = RES[(g['vi'], g['i'])]
         if old[0] != 'N' and old[:2] != new:
             PILOT['moved'][old[0] + '>' + new[0]] = PILOT['moved'].get(old[0] + '>' + new[0], 0) + 1; PILOT['by'][_grp(v_['b'])][1] += 1
+            if os.environ.get('DUMP_PA') and old[0] == 'P' and new[0] == 'A': open('/tmp/pa.tsv', 'a', encoding='utf8').write(f"{g['vi']}\t{g['i']}\t{k_}\t{prev_}\n")
         RES[(g['vi'], g['i'])] = new + ('hand',)
 PILOT['agree'] = PILOT['read'] - sum(PILOT['moved'].values())
 print('hand reading: read', PILOT['read'], 'agree', PILOT['agree'], PILOT['moved'], {k: (v[0], v[0] - v[1]) for k, v in PILOT['by'].items()})
@@ -366,6 +367,18 @@ assert len(KY) == len(_led), (len(KY), len(_led))
 # ---------- claims 22 and 23, on all of Tanakh, with the final voices
 import build_tests2
 tests += build_tests2.make(vs, gs, NT, NL, NK, L6.PROPHET, tests)
+# ---------- every word-event heading (ויהי דבר ה׳ אל…) past מלכים ב׳ that is not already inside a curated scene, added by rule
+_LANE6 = {'Isa': 'ישעיהו', 'Jer': 'ירמיהו', 'Ezek': 'יחזקאל', '1Chr': 'דברי הימים', '2Chr': 'דברי הימים'}
+_cov = [(r_[3], r_[4]) for r_ in rev]; _nw = 0
+for g in gs:
+    v_ = vs[g['vi']]
+    if g['vi'] < NL or g['sl'] != 'd' or not any(base(w['l']) == '1961' for w in v_['w']): continue
+    if any(a_ <= g['vi'] <= z_ for a_, z_ in _cov): continue
+    lane_ = _LANE6.get(v_['b'], 'תרי עשר' if v_['b'] in LATTER else None)
+    if lane_ is None: continue
+    _nw += 1; _cov.append((g['vi'], g['vi']))
+    rev.append([f'w{_nw:03d}', ALL_LANES.index(lane_), L6.PROPHET.get(v_['b'], ''), g['vi'], g['vi'], 'ויהי דבר', None, None, 'נוסף לפי כלל: כותרת דבר ה׳'])
+print('word-event headings added by rule:', _nw)
 # ---------- output
 out = {
     'v': [[BIDX[v['b']], v['c'], v['v'], v['end'],
