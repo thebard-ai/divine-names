@@ -347,6 +347,18 @@ for g in gs:
     if b_ in LATTER:
         r_ = _ref6(g); g['au'] = next((a for bk_, c1, v1, c2, v2, a in L6.AUD if bk_ == r_[0] and (c1, v1) <= r_[1:] <= (c2, v2)), 'I')
     if g.get('how') == 'b': g['sc'] = 'P'; g['sw'] = g['sw'].replace(' בשם ה׳', '')      # after the claims were run, so they do not move
+# ---------- the education ledger: every וידעו כי אני ה׳, read by hand (know_ledger.py)
+import know_ledger
+_led = know_ledger.ledger(); KY = []
+for gi_, g in enumerate(gs):
+    if g['sl'] == 'y':
+        v_ = vs[g['vi']]; k_ = f"{v_['b']}{v_['c']}:{v_['v']}"
+        assert k_ in _led, ('ledger', k_)
+        KY.append([gi_, _led[k_][0], _led[k_][1]])
+assert len(KY) == len(_led), (len(KY), len(_led))
+# ---------- claims 22 and 23, on all of Tanakh, with the final voices
+import build_tests2
+tests += build_tests2.make(vs, gs, NT, NL, NK, L6.PROPHET)
 # ---------- output
 out = {
     'v': [[BIDX[v['b']], v['c'], v['v'], v['end'],
@@ -357,7 +369,7 @@ out = {
     'pairs': pairs,
     'brit': [[b['v'], b['i'], b['t'], b['vb'], b['ep'], b['kd']] for b in brit],
     'rev': rev, 'lanes': ALL_LANES, 'nlt': len(LB.LANES), 'know': know, 'gknow': gknow,
-    'pilot': PILOT, 'tests': tests, 'nt': NT, 'nl': NL, 'nk': NK, 'bk': list(BK),
+    'ky': KY, 'pilot': PILOT, 'tests': tests, 'nt': NT, 'nl': NL, 'nk': NK, 'bk': list(BK),
 }
 json.dump(out, open(sys.argv[3], 'w'), ensure_ascii=False, separators=(',', ':'))
 
