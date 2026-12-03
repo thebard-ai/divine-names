@@ -31,7 +31,7 @@ Each name carries: whether it stands in a fixed formula (כה אמר ה׳, נא�
 - **Same phrase, two names**: one head word (ארון, מלאך, רוח, איש) with each name.
 - **בחינות side by side**: paired passages in the Torah, דברי הימים beside שמואל and מלכים, and twin passages (מזמור י״ד and נ״ג, שמואל ב׳ כ״ב and מזמור י״ח, and others).
 - **Theory tester**: build your own query and see the result against chance.
-- **Claims tested**: fourteen classical and new claims, each run as a test. Ten run on eleven books; claims 22 to 25 run on all of Tanakh or on the books the first ten did not cover.
+- **Claims tested**: fifteen classical and new claims, each run as a test. Ten run on the Torah and נביאים ראשונים; claims 22 to 26 run on all of Tanakh or on the other books. Results are reported by book and by part of Tanakh.
 
 ## Run it
 
@@ -81,6 +81,7 @@ These files are readings of the text, not computed results. They are the part mo
 | `labels4.py` | דברי הימים: 106 speech introductions and קודש/חול rulings |
 | `labels6.py` | נביאים אחרונים: the audience of each oracle (about 70 ranges), קודש/חול rulings, and the hand reading of all fifteen books (the 356 names where the reading differs from the rule) |
 | `labels7.py` | התגלויות (46 scenes) and ברית episodes (136 occurrences) for נביאים אחרונים and כתובים |
+| `outsider_addressee.py` | To whom each outsider is speaking when they name God (348 names) |
 | `know_ledger.py` | Every וידעו כי אני ה׳ (91): who is to know, and through what |
 | `labels5.py` | The rest of כתובים: 101 speech introductions, the rules for poetry, and קודש/חול rulings (Aramaic included) |
 | `synoptic.py` (`TWINS`) | The hand list of twin passages |

@@ -121,13 +121,13 @@ def make(vs, gs, NT, NL, NK, prophet, old_tests=()):
     p24 = tail(aps, aE)
     t24 = {'id': 't24', 'n': 24, 'title': 'Claim 20 in the rest of Tanakh: does anger still belong to ה׳?',
            'verdict': ('Holds: anger stays with ה׳' if p24 < 0.05 else 'Leans to ה׳, not beyond chance' if aE < sum(aps) else 'Does not hold here'),
-           'source': 'Claim 20, carried from the eleven books to נביאים אחרונים and כתובים',
+           'source': 'Claim 20, carried from the Torah and נביאים ראשונים to נביאים אחרונים and כתובים',
            'claim': 'Only someone in a relationship gets angry, so words for divine anger attach to ה׳ and not to אלהים.',
            'prediction': 'In the twenty-eight books that claim 20 did not cover, anger words should stand with ה׳ and almost never with אלהים, by more than the local mix of names would give.',
            'method': 'The same scan as claim 20: a feeling-noun in construct right before a sacred name (אף ה׳), or a feeling-verb with the name beside it. Here nothing was set aside by hand. Instead a rule decides whose feeling it is: the name counts only when the verb is third person singular, so “אהבי ה׳” and “קנאתי לה׳” are left out. “Expected” is the number of אלהים the local mix of names (same book, narrator or speech) would give.',
            'headline': f'Anger in נביאים אחרונים and כתובים: ה׳ in {aY} of {aY + aE}, where the local mix would give {sum(aps):.1f} אלהים ({odds(p24)} for so few).' + (f' With אלהים: {where}.' if angE else ''),
            'table': {'cols': ['God’s feeling or act', 'נביאים אחרונים: ה׳', 'אלהים', 'expected', 'כתובים: ה׳', 'אלהים', 'expected'], 'rows': rows24},
-           'notes': ['Claim 20 stands as it was for the eleven books, where each case was checked by hand. This one is by rule alone, so open the cases and read them.',
+           'notes': ['Claim 20 stands as it was for the Torah and נביאים ראשונים, where each case was checked by hand. This one is by rule alone, so open the cases and read them.',
                      'Only אלהים standing alone is counted against ה׳. Forms such as אלהינו and אלהי ישראל are left out of both columns, as in claim 20.'],
            'codes': {'anger': 'God’s anger', 'regret': 'God regrets or relents', 'love': 'God loves or desires', 'grace': 'God shows grace, favour or comfort', 'X': 'a person’s feeling, left out'}, 'items': items}
     # ---------- 25: does the name thin out in the late books?
@@ -153,4 +153,80 @@ def make(vs, gs, NT, NL, NK, prophet, old_tests=()):
            'notes': ['The split is by kind of book. Prophecy keeps the name to its last page; court and memoir narrative set among the nations lets it go. דברי הימים, retelling the earlier history, sits between.',
                      'איוב and קהלת are low for a different reason than date: their speakers stand outside the covenant story (claim 22).'],
            'codes': {}, 'items': []}
-    return [t22, t23, t24, t25]
+    # ---------- 26: outsiders say ה׳ when they speak to Israel
+    import outsider_addressee as OA, math
+    its = []; cnt = collections.defaultdict(lambda: [0, 0]); missing = set(); TAB = OA.table()
+    for gi, g in enumerate(gs):
+        if g['sc'] != 'U' or g['s'] != 'K' or g.get('sl'): continue
+        v = vs[g['vi']]; b = v['b']
+        cd = 'J' if (b == 'Job' and g['sw'] != 'השטן') else (OA.BY_VERSE.get((b, v['c'], v['v'])) or TAB.get((g['sw'], b, v['c'])))
+        if not cd: missing.add((g['sw'], b, v['c'])); continue
+        cnt[cd][1] += 1; cnt[cd][0] += g['cat'] in YISH; its.append({'g': gi, 'code': cd, 'note': g['sw']})
+    if missing: print('outsider addressee missing:', sorted(missing))
+    LAB = {'I': 'To an Israelite, or to Israel', 'O': 'To other outsiders', 'G': 'To God', 'P': 'An oracle, a public decree, or to oneself', 'J': 'איוב and his companions, among themselves'}
+    rows26 = [[LAB[k], cnt[k][1], cnt[k][0], f'{round(100 * cnt[k][0] / cnt[k][1])}%' if cnt[k][1] else ''] for k in ('I', 'O', 'G', 'P', 'J')]
+    a_, b_ = cnt['I']; c_, d_ = cnt['O']                 # a_ of b_ to Israel; c_ of d_ to outsiders
+    def hyper(k, K, n, N): return math.comb(K, k) * math.comb(N - K, n - k) / math.comb(N, n)
+    N_ = b_ + d_; K_ = a_ + c_; pf = sum(hyper(k, K_, b_, N_) for k in range(a_, min(K_, b_) + 1))
+    oj = cnt['O'][1] + cnt['J'][1]; ojy = cnt['O'][0] + cnt['J'][0]
+    t26 = {'id': 't26', 'n': 26, 'title': 'Outsiders say ה׳ when they speak to Israel',
+           'verdict': ('Holds' if pf < 0.01 and a_ / b_ > c_ / d_ else 'Holds, modestly' if pf < 0.05 and a_ / b_ > c_ / d_ else 'Leans that way, not beyond chance' if a_ / b_ > c_ / d_ else 'Does not hold'),
+           'source': 'The narrower rule proposed under claim 22',
+           'claim': 'An outsider names ה׳ the way one names another nation’s god: when speaking to Israelites about their God. Among themselves, outsiders say אלהים or another name.',
+           'prediction': 'The share of ה׳ should be clearly higher when an outsider addresses an Israelite than when outsiders speak to each other. If the two shares are close, the rule fails.',
+           'method': 'Every sacred name spoken by an outsider, outside the fixed formulas, coded by hand for whom the speaker is addressing, one speaker and chapter at a time. איוב and his companions are a row of their own, since they are most of the count and the classing of איוב as an outsider is a judgment call. The odds compare the first two rows only.',
+           'headline': f'To an Israelite: ה׳ in {a_} of {b_} ({round(100 * a_ / b_)}%). To other outsiders: {c_} of {d_} ({round(100 * c_ / d_)}%). The odds of a gap this wide by chance are {odds(pf)}. With איוב’s circle counted as outsiders speaking among themselves, the second figure is {ojy} of {oj} ({round(100 * ojy / oj)}%).',
+           'table': {'cols': ['The outsider is speaking', 'Names', 'ה׳', 'Share ה׳'], 'rows': rows26},
+           'notes': ['The cases against the rule are worth reading: open “To other outsiders” below. They include לוט to his sons-in-law, the servants of פרעה, מצרים at the sea and the פלשתים asking what to do with ארון ה׳.',
+                     f"בלעם is the hard case. He and בלק account for {sum(1 for i in its if i['code'] == 'O' and i['note'] in ('בלעם', 'בלק') and gs[i['g']]['cat'] in YISH)} of the {c_} times ה׳ is said between outsiders; the Torah has ה׳ speak to בלעם directly, so he is no ordinary outsider."],
+           'codes': LAB, 'items': its}
+    reframe(vs, old_tests)
+    return [t22, t23, t24, t25, t26]
+
+def reframe(vs, tests):
+    """Results are reported by book and by part of Tanakh, never by the order in which the text was worked through."""
+    T = {t['id']: t for t in tests}
+    def sub(t, pairs):
+        def walk(x):
+            if isinstance(x, str):
+                for a, b in pairs: x = x.replace(a, b)
+                return x
+            if isinstance(x, list): return [walk(y) for y in x]
+            if isinstance(x, dict): return {k: walk(v) for k, v in x.items()}
+            return x
+        for k in list(t): t[k] = walk(t[k])
+    UNIT = 'בראשית and שמות א׳–כ׳'
+    if 't1' in T: sub(T['t1'], [('Original sample: בראשית and שמות א׳–כ׳', UNIT)])
+    if 't2' in T: sub(T['t2'], [(' The original sample had 12.', ''), ('All eleven books', 'תורה and נביאים ראשונים'), ('Original sample', UNIT)])
+    if 't8' in T: sub(T['t8'], [('In the original sample I separated the uses of place by hand; in the wider text a rule does it', 'In ' + UNIT + ' I separated the uses of place by hand; elsewhere a rule does it'),
+                                 ('אחר, original sample', 'אחר in ' + UNIT), ('אחרי, original sample', 'אחרי in ' + UNIT), ('The pattern holds on the wider text', 'The pattern holds across the Torah and נביאים ראשונים')])
+    for tid in ('t18', 't19'):
+        if tid in T: sub(T[tid], [(' This test does not depend on the sample, so the wider run leaves it unchanged.', '')])
+    if 't13' in T:
+        t = T['t13']; c = collections.defaultdict(collections.Counter)
+        GR = [('בראשית', ('Gen',)), ('שמות', ('Exod',)), ('ויקרא', ('Lev',)), ('במדבר', ('Num',)), ('דברים', ('Deut',)), ('נביאים ראשונים', ('Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs')),
+              ('ישעיהו', ('Isa',)), ('ירמיהו', ('Jer',)), ('יחזקאל', ('Ezek',)), ('תרי עשר', ('Hos', 'Joel', 'Amos', 'Obad', 'Jonah', 'Mic', 'Nah', 'Hab', 'Zeph', 'Hag', 'Zech', 'Mal')),
+              ('תהלים', ('Ps',)), ('איוב', ('Job',)), ('דברי הימים', ('1Chr', '2Chr')), ('שאר כתובים', ('Prov', 'Song', 'Ruth', 'Lam', 'Eccl', 'Esth', 'Dan', 'Ezra', 'Neh'))]
+        PARTS = [('תורה', ('Gen', 'Exod', 'Lev', 'Num', 'Deut')), ('נביאים ראשונים', GR[5][1]), ('נביאים אחרונים', GR[6][1] + GR[7][1] + GR[8][1] + GR[9][1]), ('כתובים', GR[10][1] + GR[11][1] + GR[12][1] + GR[13][1])]
+        for v in vs:
+            for w in v['w']:
+                b = base(w['l'])
+                if b in ('589', '595'): c[v['b']][b] += 1
+        def cnt(bks): a = sum(c[b]['589'] for b in bks); o = sum(c[b]['595'] for b in bks); return a, o, (f'{round(100 * o / (a + o))}%' if a + o else '')
+        rows = [[n] + list(cnt(b)) for n, b in GR] + [['— ' + n] + list(cnt(b)) for n, b in PARTS]
+        dirs = {r[0]: (r[4], r[5]) for r in t['table']['rows']}
+        R = {r[0]: r for r in rows}
+        t['verdict'] = 'The word follows the book, not the direction of speech'
+        t['method'] = 'Every אני and אנכי in Tanakh, counted by book, by rule. In the Torah and נביאים ראשונים each one was also coded by hand for who is speaking to whom (519 cases); those codings are the cases listed below.'
+        t['headline'] = (f"Which “I” is written depends on the book. ויקרא has אני {R['ויקרא'][1]} times and אנכי never. דברים has אנכי in {R['דברים'][3]}. יחזקאל has אני {R['יחזקאל'][1]} times and אנכי {R['יחזקאל'][2]}. "
+                         f"By part, the share of אנכי falls: {R['— תורה'][3]} in the Torah, {R['— נביאים ראשונים'][3]} in נביאים ראשונים, {R['— נביאים אחרונים'][3]} in נביאים אחרונים and {R['— כתובים'][3]} in כתובים. "
+                         f"The direction of speech does not predict the word. In the Torah אנכי is {dirs['speaking up'][0]} when speaking up and {dirs['speaking down'][0]} when speaking down; in נביאים ראשונים it is {dirs['speaking up'][1]} and {dirs['speaking down'][1]}.")
+        t['table'] = {'cols': ['Book or part', 'אני', 'אנכי', 'Share אנכי'], 'rows': rows}
+        t['notes'] = [n for n in t.get('notes', []) if 'lesson for the method' not in n and 'sample' not in n] + [
+            'The two books that never or almost never say אנכי are ויקרא and יחזקאל, both priestly in subject. דברים, which is nearly all אנכי, is one speaker addressing the people. The register reading may still hold inside a single book; across books the book decides.',
+            f"God speaking: אנכי is {dirs['God speaking'][0]} in the Torah and {dirs['God speaking'][1]} in נביאים ראשונים."]
+    for t in tests:
+        sub(t, [(' This is the first test run on the wider text.', ''), ('The wider text adds only two', 'Outside ' + UNIT + ' there are only two more'), ('the wider text adds others', 'later books add others'),
+                ('The original 247', 'The 247 in ' + UNIT), ('All eleven books', 'תורה and נביאים ראשונים'), ('all eleven books', 'the Torah and נביאים ראשונים'), ('the eleven books', 'the Torah and נביאים ראשונים'), ('the wider text', 'the other books')])
+    left = [t['id'] for t in tests if any(w in repr({k: v for k, v in t.items() if k != 'items'}) for w in ('wider', 'original 2', 'eleven books')) or 'sample' in repr({k: v for k, v in t.items() if k != 'items'})]
+    if left: print('still speaks of a sample:', left)
