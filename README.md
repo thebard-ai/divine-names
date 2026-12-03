@@ -31,7 +31,7 @@ Each name carries: whether it stands in a fixed formula (כה אמר ה׳, נא�
 - **Same phrase, two names**: one head word (ארון, מלאך, רוח, איש) with each name.
 - **בחינות side by side**: paired passages in the Torah, דברי הימים beside שמואל and מלכים, and twin passages (מזמור י״ד and נ״ג, שמואל ב׳ כ״ב and מזמור י״ח, and others).
 - **Theory tester**: build your own query and see the result against chance.
-- **Claims tested**: twelve classical and new claims, each run as a test. Ten run on eleven books; claims 22 and 23 run on all of Tanakh.
+- **Claims tested**: fourteen classical and new claims, each run as a test. Ten run on eleven books; claims 22 to 25 run on all of Tanakh or on the books the first ten did not cover.
 
 ## Run it
 
@@ -80,6 +80,7 @@ These files are readings of the text, not computed results. They are the part mo
 | `labels3.py` | יהושע to מלכים ב׳: 466 speech introductions, קודש/חול rulings, התגלויות, ברית and oath rows |
 | `labels4.py` | דברי הימים: 106 speech introductions and קודש/חול rulings |
 | `labels6.py` | נביאים אחרונים: the audience of each oracle (about 70 ranges), קודש/חול rulings, and the hand reading of all fifteen books (the 356 names where the reading differs from the rule) |
+| `labels7.py` | התגלויות (46 scenes) and ברית episodes (136 occurrences) for נביאים אחרונים and כתובים |
 | `know_ledger.py` | Every וידעו כי אני ה׳ (91): who is to know, and through what |
 | `labels5.py` | The rest of כתובים: 101 speech introductions, the rules for poetry, and קודש/חול rulings (Aramaic included) |
 | `synoptic.py` (`TWINS`) | The hand list of twin passages |
@@ -93,7 +94,7 @@ Rulings on קודש and חול cite their source in a Hebrew note (for example �
 - Narrator versus speech in the Torah is hand-labelled. From יהושע on it comes from the ETCBC clause tags. The two methods agree on 1,596 of 1,603 names where they overlap (בראשית to במדבר).
 - Chapter, verse and פ/ס breaks follow the Leningrad Codex as published by the Open Scriptures Hebrew Bible. The פ/ס breaks differ in a few places from the Rambam's list.
 - In נביאים אחרונים the split between a prophet speaking in God's name and in his own voice was read from a few words of context around each name. The blind check suggests about one name in ten marked as the prophet's own voice is arguable as God's "I".
-- התגלויות and בריתות are not curated past מלכים ב׳.
+- Past מלכים ב׳, התגלויות lists calls, visions, sign-acts and dialogues (46 scenes), not every "ויהי דבר ה׳ אלי". The ברית episodes there were labelled by chapter, with single pesukim corrected.
 - "Claims tested" runs on eleven books (תורה and יהושע to מלכים ב׳).
 - תהלים has no פ/ס breaks in this edition, so each psalm is one unit.
 - Titles used as metaphors in תהלים (צור, מגן, רועה, מלך) are not counted as names.

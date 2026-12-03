@@ -263,9 +263,10 @@ def episode(k):
         if eb == b and c1 <= c <= c2:
             return label, kind
     return '', ''
+import labels7 as L7
 brit = []
 for vi, v in enumerate(vs):
-    if v['b'] in KETUVIM + LATTER: continue      # the brit ledger is not curated past מלכים ב׳
+    late_ = v['b'] in KETUVIM + LATTER
     k = key(v); nev = v['b'] in NEVIIM
     for i, w in enumerate(v['w']):
         b = base(w['l'])
@@ -276,13 +277,16 @@ for vi, v in enumerate(vs):
             after = sorted((j - i, j, x) for j, x in cands if j > i)
             pick = near or before or after
             best = pick[0][2]['li'] if pick else -1
-            if nev:
+            if late_:
+                label, kind = L3.ARK if (i > 0 and base(v['w'][i - 1]['l']) == '727') else L7.BRIT6V.get(k) or L7.BRIT6C.get((BK[v['b']], v['c']), ('', ''))
+                if not label: print('BRIT? no episode for', k); label, kind = 'אחר', 'divine'
+            elif nev:
                 label, kind = L3.ARK if (i > 0 and base(v['w'][i - 1]['l']) == '727') else L3.BRIT3.get(k, ('', ''))
             else:
                 label, kind = episode(k)
             assert label, 'no episode for brit at ' + k
             brit.append({'v': vi, 'i': i, 't': 'b', 'vb': best, 'ep': label, 'kd': kind})
-        elif b == '7650' and w['p'].startswith('V'):
+        elif b == '7650' and w['p'].startswith('V') and not late_:
             brit.append({'v': vi, 'i': i, 't': 'o', 'vb': w['li'], 'ep': '',
                          'kd': ('divine' if k in L3.DIVINE_OATHS3 else 'human') if nev else ('divine' if (k in DIVINE_OATHS or (is_new(v) and k not in LB.HUMAN_OATHS_NEW)) else 'human')})
 
@@ -318,7 +322,7 @@ def phrase(spec):
     assert rest, f'{k}: {w2} not after {w1} in {W}'
     return [vi, a, rest[0] + 1]
 rev = []
-ALL_LANES = LB.LANES + L3.LANES3
+ALL_LANES = LB.LANES + L3.LANES3 + L7.LANES6
 def phrase_soft(spec, rid):
     try: return phrase(spec)
     except AssertionError as ex:
@@ -329,6 +333,9 @@ for rid, lane, to, s, e, mode, trig, resp, note in LB.REVELATIONS:
 for rid, lane, to, s, e, mode, trig, resp, note in L3.REVELATIONS3:
     assert s in vidx and e in vidx and vidx[s] <= vidx[e], rid
     rev.append([rid, ALL_LANES.index(lane), to, vidx[s], vidx[e], mode, phrase_soft(trig, rid), phrase_soft(resp, rid), note])
+for rid, lane, to, s, e, mode, trig, resp, note in L7.REVELATIONS6:
+    assert s in vidx and e in vidx and vidx[s] <= vidx[e], rid
+    rev.append([rid, ALL_LANES.index(lane), to, vidx[s], vidx[e], mode, phrase_soft(trig, rid) if trig else None, phrase_soft(resp, rid) if resp else None, note])
 know = [[vidx[k], who, grp, neg] for k, who, grp, neg in LB.KNOW + L3.KNOW3]
 for k, *_ in LB.KNOW + L3.KNOW3:
     assert any(base(w['l']) == '3045' for w in vs[vidx[k]]['w']), 'no yada in ' + k
@@ -358,7 +365,7 @@ for gi_, g in enumerate(gs):
 assert len(KY) == len(_led), (len(KY), len(_led))
 # ---------- claims 22 and 23, on all of Tanakh, with the final voices
 import build_tests2
-tests += build_tests2.make(vs, gs, NT, NL, NK, L6.PROPHET)
+tests += build_tests2.make(vs, gs, NT, NL, NK, L6.PROPHET, tests)
 # ---------- output
 out = {
     'v': [[BIDX[v['b']], v['c'], v['v'], v['end'],
@@ -368,7 +375,7 @@ out = {
     'par': par,
     'pairs': pairs,
     'brit': [[b['v'], b['i'], b['t'], b['vb'], b['ep'], b['kd']] for b in brit],
-    'rev': rev, 'lanes': ALL_LANES, 'nlt': len(LB.LANES), 'know': know, 'gknow': gknow,
+    'rev': rev, 'lanes': ALL_LANES, 'nlt': len(LB.LANES), 'nlt2': len(LB.LANES) + len(L3.LANES3), 'know': know, 'gknow': gknow,
     'ky': KY, 'pilot': PILOT, 'tests': tests, 'nt': NT, 'nl': NL, 'nk': NK, 'bk': list(BK),
 }
 json.dump(out, open(sys.argv[3], 'w'), ensure_ascii=False, separators=(',', ':'))
