@@ -96,7 +96,7 @@ Rulings on קודש and חול cite their source in a Hebrew note (for example �
 - Narrator versus speech in the Torah is hand-labelled. From יהושע on it comes from the ETCBC clause tags. The two methods agree on 1,596 of 1,603 names where they overlap (בראשית to במדבר).
 - Chapter, verse and פ/ס breaks follow the Leningrad Codex as published by the Open Scriptures Hebrew Bible. The פ/ס breaks differ in a few places from the Rambam's list.
 - In נביאים אחרונים the split between a prophet speaking in God's name and in his own voice was read from a few words of context around each name. The blind check suggests about one name in ten marked as the prophet's own voice is arguable as God's "I".
-- Past מלכים ב׳, התגלויות lists 46 scenes chosen by hand and 88 "ויהי דבר ה׳ אל…" headings added by rule. The hand codings for claims 1, 2 and 13 in נביאים אחרונים and כתובים were done by one reader and have not been checked by a second.
+- Past מלכים ב׳, התגלויות lists 46 scenes chosen by hand and 88 "ויהי דבר ה׳ אל…" headings added by rule. The hand codings for claims 1, 2 and 13 in נביאים אחרונים and כתובים were done by one reader. A blind second reader coded a random 150 of the 857 acts (`coding/t1r_blind.py`, `coding/t1r_blind_codes.py`) and agreed on 134 (89%, kappa 0.86); the pronouns and the וה׳ cases have not been checked by a second reader.
 - "Claims tested" runs on eleven books (תורה and יהושע to מלכים ב׳).
 - תהלים has no פ/ס breaks in this edition, so each psalm is one unit.
 - Titles used as metaphors in תהלים (צור, מגן, רועה, מלך) are not counted as names.
