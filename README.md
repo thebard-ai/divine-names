@@ -66,7 +66,7 @@ Rebuild `site/data.json` from the source texts. This needs Python 3.9 or later a
 2. `groups.py` finds each divine name by lemma and joins compounds (ה׳ אלהי ישראל is one name, not two).
 3. `bhsa.py` and `align.py` attach each name in the Prophets and the narrative books of כתובים to its clause in the ETCBC database, which says whether the clause is narration or speech.
 4. `speak3.py` works out the speaker, using the hand-labelled speech introductions. In poetry the speaker is set by rule (`labels5.py`): a psalm belongs to the name in its heading.
-5. Formulas are found by rule in every book (`slots.py`). In נביאים אחרונים a rule makes the first pass at the voice (`speak6.py`), and then every name outside the formulas and outside narration was read by hand: 1,342 names, of which the reading changed 356 (`labels6.HAND`). A second reader, blind to those labels, then read a random 150 names with full context and agreed on 136 (91%).
+5. Formulas are found by rule in every book (`slots.py`). In נביאים אחרונים a rule makes the first pass at the voice (`speak6.py`), and then every name outside the formulas and outside narration was read by hand: 1,342 names, of which the reading changed 351 (`labels6.HAND`). A second reader, blind to those labels, then read a random 150 names with full context and agreed on 136 (91%).
 6. `build.py` assembles everything, runs the claims (`build_tests.py`) and the synoptic comparison (`synoptic.py`), and writes `site/data.json`.
 
 ## Where the hand work lives
@@ -97,7 +97,7 @@ Rulings on קודש and חול cite their source in a Hebrew note (for example �
 - Chapter, verse and פ/ס breaks follow the Leningrad Codex as published by the Open Scriptures Hebrew Bible. The פ/ס breaks differ in a few places from the Rambam's list.
 - In נביאים אחרונים the split between a prophet speaking in God's name and in his own voice was read from a few words of context around each name. The blind check suggests about one name in ten marked as the prophet's own voice is arguable as God's "I".
 - Past מלכים ב׳, התגלויות lists 46 scenes chosen by hand and 88 "ויהי דבר ה׳ אל…" headings added by rule. The hand codings for claims 1, 2 and 13 in נביאים אחרונים and כתובים were done by one reader. A blind second reader coded a random 150 of the 857 acts (`coding/t1r_blind.py`, `coding/t1r_blind_codes.py`) and agreed on 134 (89%, kappa 0.86); the pronouns and the וה׳ cases have not been checked by a second reader.
-- "Claims tested" runs on eleven books (תורה and יהושע to מלכים ב׳).
+- In "Claims tested", claims 3, 5, 18, 19 and 21 run on תורה and נביאים ראשונים (eleven books), and oaths and the hand-picked ידע ledger in "בריתות and ידיעה" likewise stop at מלכים ב׳; the remaining claims cover all of Tanakh (either directly or via paired claims 24 and 27–29).
 - תהלים has no פ/ס breaks in this edition, so each psalm is one unit.
 - Titles used as metaphors in תהלים (צור, מגן, רועה, מלך) are not counted as names.
 - איוב and his companions are classed as outsiders, and רות with Israel. Both are judgment calls; see the notes in `labels5.py`.
