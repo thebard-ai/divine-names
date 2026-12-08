@@ -24,8 +24,25 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   console.log('know:', await p.$$eval('section.panel:nth-of-type(4) tbody tr', rs => rs.map(r => r.innerText.replace(/\s+/g, ' '))));
   await go('pairs'); await p.click('[data-act="pair"][data-id="dibrot"]'); await p.waitForTimeout(300);
   console.log('dibrot:', await p.$$eval('.side .tally', es => es.map(e => e.innerText.replace(/\s+/g, ' '))));
-  await go('map'); const t1 = Date.now(); await p.click('#unitseg button[data-u="par"]'); await p.waitForTimeout(200); await p.click('#unitseg button[data-u="ps"]'); await p.waitForTimeout(200); console.log('toggle ms', Date.now() - t1);
-  const vi = await p.evaluate(() => VIDX['4.5.6']); await p.click('.chunk i[data-v="' + vi + '"]'); await p.waitForTimeout(200); await p.click('#reader .vs.foc mark.nm'); await p.waitForTimeout(200);
+  for (const [pid, expCounts] of [['eved', [0, 2, 3]], ['shmita', [0, 5, 8]], ['moadim', [5, 37, 12, 18]]]) {
+    await p.click('[data-act="pair"][data-id="' + pid + '"]'); await p.waitForTimeout(200);
+    const got = await p.$$eval('.side .tally', es => es.map(e => Array.from(e.querySelectorAll('.chip .n')).reduce((a, x) => a + (+x.innerText), 0)));
+    console.log(pid + ':', JSON.stringify(got));
+    if (JSON.stringify(got) !== JSON.stringify(expCounts)) errs.push('Expected ' + pid + ' counts ' + JSON.stringify(expCounts) + ', got ' + JSON.stringify(got));
+  }
+  await go('map');
+  const mapDom = await p.evaluate(() => ({ canvases: document.querySelectorAll('canvas.pcan').length, chunks: document.querySelectorAll('.chunk i').length }));
+  console.log('mapDom:', JSON.stringify(mapDom));
+  if (mapDom.canvases !== 88 || mapDom.chunks !== 0) errs.push('Expected 88 canvas.pcan and 0 .chunk i: ' + JSON.stringify(mapDom));
+  const t1 = Date.now(); await p.click('#unitseg button[data-u="par"]'); await p.waitForTimeout(200); await p.click('#unitseg button[data-u="ps"]'); await p.waitForTimeout(200); console.log('toggle ms', Date.now() - t1);
+  const pt = await p.evaluate(() => mapCellClientPoint(VIDX['4.5.6']));
+  if (!pt) errs.push('mapCellClientPoint(4.5.6) returned null');
+  else {
+    await p.mouse.move(pt.x, pt.y); await p.waitForTimeout(100);
+    const tipTxt = await p.$eval('#tip', e => e.style.display === 'block' ? e.innerText : '');
+    if (!tipTxt.includes('דברים ה, ו')) errs.push('Canvas hover tip mismatch: ' + JSON.stringify(tipTxt));
+    await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(200); await p.click('#reader .vs.foc mark.nm'); await p.waitForTimeout(200);
+  }
   console.log('Deut 5:6 card:', await p.$eval('.card', e => e.innerText.replace(/\s+/g, ' ').slice(0, 200)));
   await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200);
   for (const h of ['map', 'revelations', 'britot']) { await go(h); console.log(h, 'mobile scrollWidth', await p.evaluate(() => document.documentElement.scrollWidth)); }

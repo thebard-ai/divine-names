@@ -94,13 +94,8 @@ bdi,.he{font-family:var(--heb)}
 .prow{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start;direction:rtl;padding:3px 0;border-top:1px solid var(--line)}
 .prow:first-of-type{border-top:0}
 .pname{font:500 14px/22px var(--heb);color:var(--ink);text-align:right;cursor:pointer}
-.cells{display:flex;flex-wrap:wrap;gap:4px 5px;direction:rtl}
-.chunk{display:flex;flex-wrap:wrap;max-width:100%;align-items:flex-end;gap:4px 1px}
-.chunk em{font:normal 10.5px/1 var(--heb);color:var(--ink-2);margin-inline-end:2px;align-self:center;min-width:12px;text-align:center}
-.chunk i{display:block;width:6px;height:20px;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:1px;cursor:pointer}
-.chunk i:hover{outline:2px solid var(--ink);outline-offset:1px}
-.chunk i.on{outline:2px solid var(--ink);outline-offset:1px}
-.chunk i.tg{box-shadow:0 -4px 0 -1px var(--ink)}
+.cells{min-width:0}
+.pcan{display:block}
 /* tables */
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
@@ -164,7 +159,8 @@ mark.nm.sel{outline:2px solid var(--ink);outline-offset:1px}
 .empty{color:var(--ink-2);padding:18px 14px}
 /* pairs */
 .pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;direction:rtl}
-@media (max-width:700px){.pairgrid{grid-template-columns:1fr}}
+.pairgrid.cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+@media (max-width:700px){.pairgrid,.pairgrid.cols-3{grid-template-columns:1fr}}
 .side{border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
 .side h3{font:500 16px/1.3 var(--heb);direction:rtl;text-align:right}
 .side .txt{font:19px/1.85 var(--heb);direction:rtl;text-align:justify;margin-top:8px}
@@ -231,7 +227,7 @@ tr.jump:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 #method li{margin-bottom:4px}
 details summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8px}
 .hint{font-size:12px;color:var(--ink-2)}
-@media (prefers-reduced-motion:no-preference){.col,.chunk i{transition:background-color .12s}}
+@media (prefers-reduced-motion:no-preference){.col{transition:background-color .12s}}
 </style>
 </head>
 <body>
@@ -256,7 +252,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8
       <li><b>Formulas:</b> כה אמר ה׳, נאם ה׳, דבר ה׳, אמר ה׳ at the end of a line, אני ה׳ and וידעו כי אני ה׳ are found by rule in every book. The Formulas switch leaves them out or isolates them.</li>
       <li><b>קודש / חול:</b> my classification. Disputed cases have a dashed underline and a short note. Click a name to change it.</li>
       <li><b>Verbs, objects and construct phrases:</b> whether a name is the subject or direct object of a clause comes from the ETCBC phrase tags across all thirty-nine books, matched to the clause’s predicate verb; construct heads (מלאך ה׳, רוח אלהים, אף ה׳) and prepositions immediately governing a name are tagged first so a genitive modifier inside a subject phrase stays with its head word.</li>
-      <li><b>בחינות pairs:</b> the classic doublets. The flood split follows the usual literary division that R. Breuer reads as two בחינות; I did not check its verse boundaries against פרקי בראשית. Every pair is editable.</li>
+      <li><b>בחינות pairs:</b> the classic narrative doublets and the Torah’s parallel legal parshiyot (עבד עברי, שמיטה, מועדים; compare R. Breuer, פרקי מועדות). The flood split follows the usual literary division that R. Breuer reads as two בחינות; I did not check its verse boundaries against פרקי בראשית. Every set is editable.</li>
       <li><b>Units:</b> “nearby” always means the parshia, the stretch between one פ or ס and the next. Chapters are offered only for finding your place. In תהלים, where this edition marks no פ or ס, each psalm is one unit.</li>
       <li><b>אלהי־… לבדו:</b> “God of…” titles that stand without ה׳ before them (אלהי אברהם, אלהיך, אלהי אביך) are counted apart from the name אלהים, so a chain like ה׳ אלהי אבותיכם אלהי אברהם is not read as three uses of אלהים.</li>
       <li><b>The אל names:</b> אל שדי, אל עליון, אל עולם and אל ראי are each counted on their own. Plain אל covers the rest (האל בית אל, אל אלהי ישראל, האל אלהי אביך, אל קנא, אלי). They share one hue in different shades, so read the label, not only the color.</li>
@@ -382,6 +378,10 @@ function init(d){
   SYN=d.syn||null;TW=d.tw||null;(d.ky||[]).forEach(r=>{G[r[0]].kw=r[1];G[r[0]].kt=r[2];});NT=d.nt||V.length;NK=d.nk||V.length;NL=d.nl||NK;NLT2=d.nlt2||99;NLT=d.nlt||LANES.length;GT=G.filter(g=>g.v<NT);PART=PAR.filter(p=>p[1]<NT);setCorpus();
   S.focus=VIDX['0.1.1'];
   window.addEventListener('hashchange',route);route();
+  let mapRoW=0;
+  if(window.ResizeObserver){new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w&&w!==mapRoW){mapRoW=w;if(S.view==='map')paintMapCanvases();}}).observe($('#view'));}
+  if(window.matchMedia){const mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',()=>{if(S.view==='map')paintMapCanvases();});}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S.view==='map')paintMapCanvases();});
 }
 const VIEWS=['map','switches','voices','revelations','britot','phrases','pairs','tester','claims'];
 function buildHash(v){
@@ -449,12 +449,81 @@ function renderHead(){
   document.querySelectorAll('#unitseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===S.unit));
   document.querySelectorAll('#tabs a').forEach(a=>{const tv=a.dataset.v||(a.dataset.v=a.getAttribute('href').slice(1).split('?')[0]);a.setAttribute('href',buildHash(tv));if(tv===S.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
 }
-function render(){REG=[];renderHead();const el=$('#view');const st=el.scrollTop;
+function render(){REG=[];renderHead();const el=$('#view');const st=el.scrollTop;hoverCan=null;
   const tonly='';
   el.innerHTML=tonly+({map:viewMap,switches:viewSwitches,voices:viewVoices,revelations:viewRev,britot:viewBrit,phrases:viewPhrases,pairs:viewPairs,tester:viewTester,claims:viewClaims})[S.view]();
+  if(S.view==='map')paintMapCanvases();
   el.scrollTop=st;renderReader();syncURL();}
 
 /* ---------- MAP */
+let MAP_ROWS=[],hoverCan=null;
+function getMapTheme(){
+  const cs=getComputedStyle(document.documentElement);
+  const fams={};FAMS.forEach(f=>{fams[f]=cs.getPropertyValue('--f-'+f).trim();});
+  return {ink:cs.getPropertyValue('--ink').trim(),ink2:cs.getPropertyValue('--ink-2').trim(),heb:cs.getPropertyValue('--heb').trim(),fams,dpr:Math.min(window.devicePixelRatio||1,2)};
+}
+function layoutParCanvas(row,W,mctx){
+  const CW=6,CH=20,CGAP=1,CHUNK_GAP=5,RGAP=5,PAD=4;
+  let x=W-PAD,y=PAD,lastKey=null,atStart=true;
+  const cells=[],labels=[];
+  for(let vi=row.first;vi<=row.end;vi++){
+    const v=V[vi],k=ukey(vi);let lbl='',lw=0;
+    if(k!==lastKey){
+      lbl=S.unit==='ch'?heb(v.c):(S.unit==='ps'&&lastKey!==null?(vi>0&&V[vi-1].end==='p'?'פ':vi>0&&V[vi-1].end==='s'?'ס':''):'');
+      lw=lbl?Math.max(12,Math.ceil(mctx.measureText(lbl).width)+2)+2:0;
+      if(lastKey!==null&&!atStart)x-=CHUNK_GAP;
+      lastKey=k;
+    }
+    if(!atStart&&x-(lw+CW)<PAD){y+=CH+RGAP;x=W-PAD;atStart=true;}
+    if(lw){labels.push({t:lbl,x:x-(lw-2)/2,y:y+CH/2});x-=lw;}
+    const fs=[];GV[vi].forEach(gi=>{const g=G[gi];if(active(g)){const f=fam(g);if(!fs.includes(f))fs.push(f);}});
+    cells.push({vi,x:x-CW,y,fs});
+    x-=CW+CGAP;atStart=false;
+  }
+  return {row,W,H:y+CH+PAD,cells,labels,hover:-1};
+}
+function drawParCanvas(can,th){
+  const L=can._layout;if(!L)return;
+  const bw=Math.round(L.W*th.dpr),bh=Math.round(L.H*th.dpr);
+  if(can.width!==bw||can.height!==bh){can.width=bw;can.height=bh;}
+  can.style.width=L.W+'px';can.style.height=L.H+'px';
+  const ctx=can.getContext('2d');
+  ctx.setTransform(th.dpr,0,0,th.dpr,0,0);ctx.clearRect(0,0,L.W,L.H);
+  ctx.font='10.5px '+th.heb;ctx.fillStyle=th.ink2;ctx.textAlign='center';ctx.textBaseline='middle';
+  L.labels.forEach(lb=>{ctx.fillText(lb.t,lb.x,lb.y);});
+  ctx.fillStyle=th.ink;ctx.globalAlpha=0.09;
+  L.cells.forEach(c=>{if(!c.fs.length)ctx.fillRect(c.x,c.y,6,20);});
+  ctx.globalAlpha=1;
+  L.cells.forEach(c=>{
+    if(c.fs.length===1){ctx.fillStyle=th.fams[c.fs[0]];ctx.fillRect(c.x,c.y,6,20);}
+    else if(c.fs.length>1){const step=20/c.fs.length;c.fs.forEach((f,j)=>{ctx.fillStyle=th.fams[f];ctx.fillRect(c.x,c.y+j*step,6,Math.ceil(step));});}
+    if(S.overlay&&S.overlay.set.has(c.vi)){ctx.fillStyle=th.ink;ctx.fillRect(c.x,c.y-3,6,2);}
+  });
+  ctx.strokeStyle=th.ink;ctx.lineWidth=1.75;
+  L.cells.forEach(c=>{if(c.vi===S.focus||c.vi===L.hover)ctx.strokeRect(c.x-1.5,c.y-1.5,9,23);});
+}
+function paintMapCanvases(){
+  const cans=Array.from(document.querySelectorAll('#view canvas.pcan'));if(!cans.length)return;
+  const th=getMapTheme();
+  cans.forEach(c=>{c.style.width='0px';});
+  const widths=cans.map(c=>Math.max(60,c.parentElement.clientWidth));
+  const mctx=document.createElement('canvas').getContext('2d');mctx.font='10.5px '+th.heb;
+  cans.forEach((c,i)=>{c._layout=layoutParCanvas(MAP_ROWS[+c.dataset.ridx],widths[i],mctx);drawParCanvas(c,th);});
+}
+function hitMapCell(can,cx,cy){
+  const L=can._layout;if(!L)return -1;
+  const r=can.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;
+  for(let i=0;i<L.cells.length;i++){const c=L.cells[i];if(x>=c.x&&x<=c.x+6&&y>=c.y&&y<=c.y+20)return c.vi;}
+  return -1;
+}
+function mapCellClientPoint(vi){
+  const cans=document.querySelectorAll('#view canvas.pcan');
+  for(const can of cans){const L=can._layout;if(!L||vi<L.row.first||vi>L.row.end)continue;
+    const c=L.cells.find(x=>x.vi===vi);if(!c)continue;
+    can.scrollIntoView({block:'center'});const r=can.getBoundingClientRect();
+    return {x:r.left+c.x+3,y:r.top+c.y+10};}
+  return null;
+}
 function viewMap(){
   const cols=[];let cur=null;
   V.forEach((v,vi)=>{if(!inC(vi))return;const k=ukey(vi);if(!cur||cur.k!==k){cur={k,vi,end:vi,b:v.b,par:v.par,words:0,n:{},t:0};cols.push(cur);}cur.end=vi;cur.words+=v.w.length;});
@@ -476,22 +545,12 @@ function viewMap(){
     '<div class="band">'+band+'</div></div></div>'+
     '<details><summary>Show these numbers as a table</summary><div class="tw"><table><thead><tr><th>Unit</th>'+FAMS.filter(f=>S.fams.has(f)).map(f=>'<th class="num"><bdi dir="rtl">'+FAM_HE[f]+'</bdi></th>').join('')+'<th class="num">Words</th></tr></thead><tbody>'+
     cols.map(c=>'<tr><td><bdi dir="rtl">'+lab(c)+'</bdi></td>'+FAMS.filter(f=>S.fams.has(f)).map(f=>'<td class="num">'+(c.n[f]||'')+'</td>').join('')+'<td class="num">'+c.words+'</td></tr>').join('')+'</tbody></table></div></details></section>';
-  // ribbon
+  // ribbon (rendered onto per-parasha <canvas.pcan> elements)
   h+='<section class="panel"><div class="panelhead"><h2>Every pasuk</h2><span class="sp"></span>'+(S.overlay?'<span class="hint">Marked on top: “'+esc(S.overlay.name)+'” ('+S.overlay.set.size+' pesukim) <button class="link" data-act="clearoverlay">clear</button></span>':'<button class="link" data-act="revoverlay">Mark the התגלויות</button>')+'</div>'+
     '<p class="note">One cell per pasuk, colored by the names in it. A split cell holds more than one name. Groups follow the unit chosen above: '+({ch:'chapters',ps:'פרשיות פתוחות וסתומות',par:'whole parshiyot (in the Prophets, whole books)'})[S.unit]+'. Click a cell to read it.</p>';
-  let curp=-1,open=false,lastKey=null;
-  V.forEach((v,vi)=>{
-    if(!inC(vi))return;
-    if(v.par!==curp){if(open)h+='</span></div></div>';curp=v.par;h+='<div class="prow"><div class="pname" data-act="verse" data-v="'+vi+'">'+PAR[curp][0]+'</div><div class="cells">';open=true;lastKey=null;}
-    const k=ukey(vi);
-    if(k!==lastKey){if(lastKey!==null)h+='</span>';h+='<span class="chunk">';
-      if(S.unit==='ch')h+='<em>'+heb(v.c)+'</em>';else if(S.unit==='ps')h+='<em>'+(vi>0&&V[vi-1].end==='p'?'פ':vi>0&&V[vi-1].end==='s'?'ס':'')+'</em>';
-      lastKey=k;}
-    const fs=[];GV[vi].forEach(gi=>{const g=G[gi];if(active(g)){const f=fam(g);if(!fs.includes(f))fs.push(f);}});
-    let bg='';if(fs.length===1)bg='background:var(--f-'+fs[0]+')';else if(fs.length>1){const st=100/fs.length;bg='background:linear-gradient(to bottom,'+fs.map((f,j)=>'var(--f-'+f+') '+(j*st)+'% '+((j+1)*st)+'%').join(',')+')';}
-    h+='<i data-act="verse" data-v="'+vi+'" data-vt="1" class="'+(vi===S.focus?'on':'')+(S.overlay&&S.overlay.set.has(vi)?' tg':'')+'"'+(bg?' style="'+bg+'"':'')+'></i>';
-  });
-  h+='</span></div></div></section>';
+  MAP_ROWS=[];let curP=null;
+  V.forEach((v,vi)=>{if(!inC(vi))return;if(!curP||curP.par!==v.par){curP={par:v.par,first:vi,end:vi};MAP_ROWS.push(curP);}curP.end=vi;});
+  h+=MAP_ROWS.map((r,idx)=>'<div class="prow"><div class="pname" data-act="verse" data-v="'+r.first+'">'+PAR[r.par][0]+'</div><div class="cells"><canvas class="pcan" data-ridx="'+idx+'"></canvas></div></div>').join('')+'</section>';
   return h;
 }
 function verseTip(vi){const gs=GV[vi].map(i=>G[i]);return '<bdi dir="rtl">'+ref(vi)+'</bdi>'+(gs.length?'<br>'+gs.map(g=>'<bdi dir="rtl">'+(g.s==='C'?'חול: ':'')+CAT_HE[g.cat]+'</bdi> ('+VOICE_SHORT[g.sc]+')').join(', '):'');}
@@ -731,16 +790,22 @@ function sideHTML(side){let h='',gs=[],prev=null;
     h+='<span class="vn" data-act="verse" data-v="'+vi+'">'+heb(V[vi].c)+' '+heb(V[vi].v)+(s[2]?(s[2]==='a'?'א':'ב'):'')+'</span>'+wordsHTML(vi,from,to);
     GV[vi].forEach(gi=>{const g=G[gi];if(g.i>=from&&g.i<to&&sacred(g))gs.push(g);});}});
   const c=countBy(gs);return '<div class="side"><h3>'+esc(side.label)+'</h3><div class="tally">'+(FAMS.filter(f=>c[f]).map(f=>chip(f,c[f])).join('')||'<span class="hint">no sacred names</span>')+'</div><div class="txt">'+h+'</div></div>';}
-function allPairs(){const base=PAIRS.map(p=>{const o=store.pairs[p.id];return o?Object.assign({},p,{a:{label:p.a.label,segs:o.a},b:{label:p.b.label,segs:o.b},edited:true}):p;});
-  return base.concat((store.custom||[]).map(c=>({id:c.id,title:c.title,src:'yours',a:{label:c.la,segs:c.a},b:{label:c.lb,segs:c.b}})));}
-function viewPairsTorah(){const ps=allPairs();const p=ps.find(x=>x.id===S.pair)||ps[0];
-  const srcNote={classic:'A classic doublet.',approx:'Follows the usual literary division, which R. Breuer reads as two בחינות. The verse boundaries are approximate and were not checked against פרקי בראשית.',mine:'My own pairing, added because of your question about the name under which God hears.',yours:'Your pair.'}[p.src];
+function pairCols(p){return p.cols||[p.a,p.b];}
+function allPairs(){const base=PAIRS.map(p=>{const cols=pairCols(p),o=store.pairs[p.id];
+  if(!o)return Object.assign({},p,{cols});
+  const segList=o.cols||[o.a,o.b];
+  const ncols=cols.map((c,i)=>({label:c.label,segs:segList[i]||c.segs}));
+  return Object.assign({},p,{a:ncols[0],b:ncols[1],cols:ncols,edited:true});});
+  return base.concat((store.custom||[]).map(c=>{const cols=c.cols?c.cols.map(x=>({label:x.l,segs:x.s})):[{label:c.la,segs:c.a},{label:c.lb,segs:c.b}];
+  return {id:c.id,title:c.title,src:'yours',a:cols[0],b:cols[1],cols};}));}
+function viewPairsTorah(){const ps=allPairs();const p=ps.find(x=>x.id===S.pair)||ps[0];const cols=pairCols(p);
+  const srcNote={classic:'A classic doublet.',approx:'Follows the usual literary division, which R. Breuer reads as two בחינות. The verse boundaries are approximate and were not checked against פרקי בראשית.',mine:'My own pairing, added because of your question about the name under which God hears.',legal:'Parallel halachic parshiyot across the Torah (compare R. Mordechai Breuer, פרקי מועדות): ספר הברית in משפטים, תורת כהנים in ויקרא and במדבר, and משנה תורה in דברים.',yours:'Your pair.'}[p.src];
   let h='<section class="panel"><div class="panelhead"><h2>Paired passages</h2></div><div class="bar" style="margin-bottom:10px"><div class="grp" dir="rtl">'+ps.map(x=>'<button class="chip" data-act="pair" data-id="'+x.id+'" aria-pressed="'+(x.id===p.id)+'" style="text-decoration:none;opacity:1;'+(x.id===p.id?'border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)':'')+'"><bdi dir="rtl">'+esc(x.title)+'</bdi></button>').join('')+'</div></div>'+
     '<p class="note">'+srcNote+(p.edited?' You have edited these ranges.':'')+' <button class="link" data-act="pairedit">'+(S.pairEdit?'Close the editor':'Edit ranges or add a pair')+'</button></p>';
-  if(S.pairEdit){h+='<div class="form" style="margin-bottom:12px"><label for="pa">Right column</label><textarea id="pa">'+esc(fmtRanges(p.a.segs))+'</textarea><label for="pb">Left column</label><textarea id="pb">'+esc(fmtRanges(p.b.segs))+'</textarea>'+
+  if(S.pairEdit){h+='<div class="form" style="margin-bottom:12px">'+cols.map((c,i)=>'<label for="pcol'+i+'">'+(cols.length===2?(i===0?'Right column':'Left column'):'Column '+(i+1)+' ('+esc(c.label.split(':')[0])+')')+'</label><textarea id="pcol'+i+'">'+esc(fmtRanges(c.segs))+'</textarea>').join('')+
     '<label for="pt">Title, for a new pair</label><input type="text" id="pt" class="he-in" placeholder="שם הצמד"><span></span><div class="grp"><button class="btn pri" data-act="pairsave">Save changes to this pair</button><button class="btn" data-act="pairnew">Save as a new pair</button>'+(p.edited||p.src==='yours'?'<button class="btn" data-act="pairreset">'+(p.src==='yours'?'Delete this pair':'Restore the original')+'</button>':'')+'</div>'+
     '<span></span><span class="hint">Write ranges in any book, like <code>Gen 6:5-8; Gen 7:16b; Isa 40:1-11; Ps 14</code> (Hebrew names work too). A trailing a or b takes the half before or after the etnachta.</span>'+(S.tagErr?'<span></span><span class="err">'+esc(S.tagErr)+'</span>':'')+'</div>';}
-  h+='<div class="pairgrid">'+sideHTML(p.a)+sideHTML(p.b)+'</div></section>';return h;}
+  h+='<div class="pairgrid'+(cols.length===3?' cols-3':'')+'">'+cols.map(sideHTML).join('')+'</div></section>';return h;}
 
 /* ---------- THEORY TESTER */
 function tagSet(t){const set=new Set();const lemIdx=new Set();(t.lem||[]).forEach(n=>(LBY[String(n)]||[]).forEach(i=>lemIdx.add(i)));
@@ -907,8 +972,9 @@ function renderReader(){const el=$('#reader');if(!V.length)return;const r=urange
   el.innerHTML=h;syncURL();
   const f=document.getElementById('rv'+S.focus);if(f&&S._scroll){S._scroll=false;const box=el.getBoundingClientRect(),fr=f.getBoundingClientRect();if(window.matchMedia('(max-width:960px)').matches)el.scrollIntoView({block:'start'});else el.scrollTop+=fr.top-box.top-90;}
 }
-function openVerse(vi,gi){S.focus=vi;S.sel=gi===undefined?null:gi;S.word=null;S._scroll=true;
-  document.querySelectorAll('.chunk i.on').forEach(x=>x.classList.remove('on'));const c=document.querySelector('.chunk i[data-v="'+vi+'"]');if(c)c.classList.add('on');renderReader();}
+function openVerse(vi,gi){const prev=S.focus;S.focus=vi;S.sel=gi===undefined?null:gi;S.word=null;S._scroll=true;
+  if(S.view==='map'){const th=getMapTheme();document.querySelectorAll('#view canvas.pcan').forEach(can=>{const L=can._layout;if(!L)return;if((prev>=L.row.first&&prev<=L.row.end)||(vi>=L.row.first&&vi<=L.row.end))drawParCanvas(can,th);});}
+  renderReader();}
 function jumpTo(raw){
   const inp=$('#rjump');if(!raw||!raw.trim())return false;
   try{const r=parseRanges(raw.trim());if(!r.length)throw new Error('No pasuk matched');
@@ -950,6 +1016,7 @@ function importOverridesData(data){
 /* ---------- events */
 document.addEventListener('click',e=>{
   if(e.target.id==='methodbtn'){const m=$('#method');m.hidden=!m.hidden;e.target.setAttribute('aria-expanded',!m.hidden);return;}
+  if(e.target.classList&&e.target.classList.contains('pcan')){const vi=hitMapCell(e.target,e.clientX,e.clientY);if(vi>=0)openVerse(vi);return;}
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,d=t.dataset;
   const tog=(set,k)=>{if(set.has(k)){if(set.size>1)set.delete(k);}else set.add(k);};
   switch(a){
@@ -990,11 +1057,11 @@ document.addEventListener('click',e=>{
     case 'fn':REG[+d.fn]();break;
     case 'pair':S.pair=d.id;S.tagErr='';render();break;
     case 'pairedit':S.pairEdit=!S.pairEdit;S.tagErr='';render();break;
-    case 'pairsave':case 'pairnew':{try{const A=parseRanges($('#pa').value),B=parseRanges($('#pb').value);if(!A.length||!B.length)throw new Error('Each column needs at least one range.');
+    case 'pairsave':case 'pairnew':{try{const segs=Array.from(document.querySelectorAll('textarea[id^="pcol"]')).map(el=>parseRanges(el.value));if(segs.length<2||segs.some(s=>!s.length))throw new Error('Each column needs at least one range.');
         const cur=allPairs().find(x=>x.id===S.pair);
-        if(a==='pairnew'||cur.src==='yours'&&a==='pairnew'){const id='c'+Date.now();store.custom=(store.custom||[]).concat([{id,title:$('#pt').value.trim()||'צמד חדש',la:fmtRanges(A),lb:fmtRanges(B),a:A,b:B}]);S.pair=id;}
-        else if(cur.src==='yours'){const c=store.custom.find(x=>x.id===cur.id);c.a=A;c.b=B;c.la=fmtRanges(A);c.lb=fmtRanges(B);}
-        else store.pairs[cur.id]={a:A,b:B};
+        if(a==='pairnew'){const id='c'+Date.now();store.custom=(store.custom||[]).concat([{id,title:$('#pt').value.trim()||'צמד חדש',cols:segs.map(s=>({l:fmtRanges(s),s}))}]);S.pair=id;}
+        else if(cur.src==='yours'){const c=store.custom.find(x=>x.id===cur.id);c.cols=segs.map(s=>({l:fmtRanges(s),s}));}
+        else store.pairs[cur.id]=segs.length===2?{a:segs[0],b:segs[1]}:{cols:segs};
         save();S.tagErr='';}catch(err){S.tagErr=err.message;}render();break;}
     case 'pairreset':{const cur=allPairs().find(x=>x.id===S.pair);if(cur.src==='yours'){store.custom=store.custom.filter(x=>x.id!==cur.id);S.pair='creation';}else delete store.pairs[cur.id];save();render();break;}
     case 'preset':{const p=PRESETS[+d.i];S.tag={name:p[0],lem:p[1].slice(),terms:'',ranges:'',gran:S.tag.gran,expect:S.tag.expect};render();break;}
@@ -1024,9 +1091,23 @@ document.addEventListener('keydown',e=>{
     const j=$('#rjump');if(j){e.preventDefault();j.focus();j.select();}}
 });
 const tip=$('#tip');
-document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip],[data-vt]');if(!t){tip.style.display='none';return;}
-  if(t.dataset.vt)tip.innerHTML=verseTip(+t.dataset.v);else tip.innerHTML='<bdi dir="auto">'+esc(t.dataset.tip)+'</bdi>';tip.style.display='block';});
-document.addEventListener('mousemove',e=>{if(tip.style.display==='block'){const w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(window.innerWidth-w-6,e.clientX-w/2))+'px';tip.style.top=(e.clientY+16+tip.offsetHeight>window.innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16)+'px';}});
+function posTip(e){const w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(window.innerWidth-w-6,e.clientX-w/2))+'px';tip.style.top=(e.clientY+16+tip.offsetHeight>window.innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16)+'px';}
+function clearHoverCan(){if(hoverCan&&hoverCan._layout){hoverCan._layout.hover=-1;hoverCan.style.cursor='';if(document.body.contains(hoverCan))drawParCanvas(hoverCan,getMapTheme());}hoverCan=null;}
+document.addEventListener('mouseover',e=>{
+  if(e.target.classList&&e.target.classList.contains('pcan'))return;
+  clearHoverCan();
+  const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return;}
+  tip.innerHTML='<bdi dir="auto">'+esc(t.dataset.tip)+'</bdi>';tip.style.display='block';posTip(e);});
+document.addEventListener('mousemove',e=>{
+  if(e.target.classList&&e.target.classList.contains('pcan')){
+    const can=e.target,L=can._layout;if(!L)return;
+    if(hoverCan&&hoverCan!==can)clearHoverCan();
+    const vi=hitMapCell(can,e.clientX,e.clientY);
+    can.style.cursor=vi>=0?'pointer':'';
+    if(L.hover!==vi){L.hover=vi;hoverCan=vi>=0?can:null;drawParCanvas(can,getMapTheme());}
+    if(vi>=0){tip.innerHTML=verseTip(vi);tip.style.display='block';posTip(e);}else tip.style.display='none';
+    return;}
+  if(tip.style.display==='block')posTip(e);});
 </script>
 </body>
 </html>

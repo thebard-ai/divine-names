@@ -29,7 +29,7 @@ Each name carries: whether it stands in a fixed formula (כה אמר ה׳, נא�
 - **התגלויות**: each revelation, by person, with the name used.
 - **בריתות and ידיעה**: covenants, oaths and "knowing" statements, with the name used.
 - **Same phrase, two names**: one head word (ארון, מלאך, רוח, איש) with each name.
-- **בחינות side by side**: paired passages in the Torah, דברי הימים beside שמואל and מלכים, and twin passages (מזמור י״ד and נ״ג, שמואל ב׳ כ״ב and מזמור י״ח, and others).
+- **בחינות side by side**: paired narrative and legal passages in the Torah (including עבד עברי, שמיטה and מועדים), דברי הימים beside שמואל and מלכים, and twin passages (מזמור י״ד and נ״ג, שמואל ב׳ כ״ב and מזמור י״ח, and others).
 - **Theory tester**: build your own query and see the result against chance.
 - **Claims tested**: thirteen classical and new claims, each run as a falsifiable test: nine on divine-name usage across Tanakh, and four language and method controls (אני and אנכי, אחר and אחרי, Chazal's chronological sums, and midrashic phrase rarity). Results are reported by book and by part of Tanakh.
 

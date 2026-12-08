@@ -351,9 +351,12 @@ def resolve(segs):
     return out
 pairs = []
 for p in LB.PAIRS:
-    pairs.append({'id': p['id'], 'title': p['title'], 'src': p['src'],
-                  'a': {'label': p['a']['label'], 'segs': resolve(p['a']['segs'])},
-                  'b': {'label': p['b']['label'], 'segs': resolve(p['b']['segs'])}})
+    raw_cols = p['cols'] if 'cols' in p else [p['a'], p['b']]
+    cols = [{'label': c['label'], 'segs': resolve(c['segs'])} for c in raw_cols]
+    entry = {'id': p['id'], 'title': p['title'], 'src': p['src'], 'a': cols[0], 'b': cols[1]}
+    if len(cols) > 2:
+        entry['cols'] = cols
+    pairs.append(entry)
 
 # ---------- revelations and knowledge
 def phrase(spec):
