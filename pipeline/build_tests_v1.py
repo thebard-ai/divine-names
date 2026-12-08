@@ -5,7 +5,7 @@ sys.path.insert(0, PIPE)
 T1 = json.load(open(os.path.join(PIPE, 't1_keys.json')))
 T13 = json.load(open(os.path.join(PIPE, 't13_keys.json')))
 st = lambda s: re.sub('[֑-ׇ]', '', s)
-CAT_FAM={'YHVH':'Y','ELOHIM':'E','YHVH_ELOHIM':'YE','YHVH_ELOHEI':'YX','EL':'L','EL_SHADDAI':'LS','EL_ELYON':'LE','EL_OLAM':'LO','EL_ROI':'LR','SHADDAI':'LS','ADONAI':'A','ADONAI_YHVH':'A','YAH':'O','EHYEH':'O','EPITHET':'O'}
+CAT_FAM={'YHVH':'Y','ELOHIM':'E','YHVH_ELOHIM':'YE','YHVH_ELOHEI':'YX','EL':'L','EL_SHADDAI':'LS','EL_ELYON':'LE','EL_OLAM':'LO','EL_ROI':'LR','SHADDAI':'LS','ADONAI':'A','ADONAI_YHVH':'AY','YAH':'O','EHYEH':'O','EPITHET':'O'}
 def fam(g):
     if g['s']=='C': return 'C'
     if g['cat']=='ELOHIM' and g['f'] in ('c','x'): return 'EX'
@@ -32,7 +32,7 @@ def make_tests(vs, gs, vidx):
     def tally(filt):
         t=collections.defaultdict(collections.Counter)
         for gi in order:
-            g=gs[gi]; f=fam(g); f='Yall' if f in('Y','YX','YE') else f
+            g=gs[gi]; f=fam(g); f='Yall' if f in('Y','YX','YE','AY') else f
             if filt(g) and T1c[gi]!='X': t[f][T1c[gi]]+=1
         return t
     rows=[]
@@ -55,7 +55,7 @@ def make_tests(vs, gs, vidx):
     T2={'G13:14':('S','a promise'),'G18:17':('S','deliberates over סדום'),'G19:24':('D',''),'G21:1':('H',''),'G24:1':('H',''),'G24:35':('H',''),'G24:56':('H',''),'E9:23':('D',''),'E10:13':('D',''),'E12:29':('D',''),'E12:36':('H',''),'E13:21':('H','')}
     items=[]
     for gi,g in enumerate(gs):
-        if old(g['vi']) and g['s']!='C' and fam(g) in ('Y','YX','YE') and st(vs[g['vi']]['w'][g['i']]['t']).startswith('ויהוה'):
+        if old(g['vi']) and g['s']!='C' and fam(g) in ('Y','YX','YE','AY') and st(vs[g['vi']]['w'][g['i']]['t']).startswith('ויהוה'):
             k=K(g['vi']); assert k in T2, k
             items.append({'g':gi,'code':T2[k][0],'note':T2[k][1]})
     assert len(items)==12
@@ -76,7 +76,7 @@ def make_tests(vs, gs, vidx):
     for gi,g in enumerate(gs):
         if old(g['vi']) and g['s']!='C' and g['sc']=='U':
             k=K(g['vi']); e=EXP.get(k) or ('witnessed' if k[0]=='E' else None); assert e, k
-            y=fam(g) in ('Y','YX','YE')
+            y=fam(g) in ('Y','YX','YE','AY')
             items.append({'g':gi,'code':e,'note':'says ה׳' if y else ''})
             by[g['sw']]['y' if y else 'o']+=1; by[g['sw']]['e:'+e]+=1
     ny=sum(1 for i in items if i['note']); nnone=[i for i in items if i['code']=='none']
