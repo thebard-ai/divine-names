@@ -342,19 +342,14 @@ for k, *_ in LB.KNOW + L3.KNOW3:
     assert any(base(w['l']) == '3045' for w in vs[vidx[k]]['w']), 'no yada in ' + k
 gknow = [vidx[k] for k in LB.GOD_KNOWS + L3.GOD_KNOWS3]
 
-# ---------- claims tested
-import build_tests
-for g in gs: g.setdefault('s','K')
-build_tests.REVS = rev
-tests = build_tests.make_tests(vs[:NL], [g for g in gs if g['vi'] < NL], vidx)   # the claims stay on the eleven books
-
 # ---------- formula slots (all books), audience (נביאים אחרונים), and the voice 'P': a prophet speaking in God's name
 for g in gs:
+    g.setdefault('s', 'K')
     g['sl'] = slots.slot(vs, g); g['au'] = ''
     b_ = vs[g['vi']]['b']
     if b_ in LATTER:
         r_ = _ref6(g); g['au'] = next((a for bk_, c1, v1, c2, v2, a in L6.AUD if bk_ == r_[0] and (c1, v1) <= r_[1:] <= (c2, v2)), 'I')
-    if g.get('how') == 'b': g['sc'] = 'P'; g['sw'] = g['sw'].replace(' בשם ה׳', '')      # after the claims were run, so they do not move
+    if g.get('how') == 'b': g['sc'] = 'P'; g['sw'] = g['sw'].replace(' בשם ה׳', '')
 # ---------- the education ledger: every וידעו כי אני ה׳, read by hand (know_ledger.py)
 import know_ledger
 _led = know_ledger.ledger(); KY = []
@@ -364,9 +359,9 @@ for gi_, g in enumerate(gs):
         assert k_ in _led, ('ledger', k_)
         KY.append([gi_, _led[k_][0], _led[k_][1]])
 assert len(KY) == len(_led), (len(KY), len(_led))
-# ---------- claims 22 and 23, on all of Tanakh, with the final voices
-import build_tests2
-tests += build_tests2.make(vs, gs, NT, NL, NK, L6.PROPHET, tests)
+# ---------- claims tested (13 consolidated claims: 9 on divine names, 4 language & method controls)
+import build_tests
+tests = build_tests.make_all_tests(vs, gs, vidx, NT, NL, NK, rev, L6.PROPHET)
 # ---------- every word-event heading (ויהי דבר ה׳ אל…) past מלכים ב׳ that is not already inside a curated scene, added by rule
 _LANE6 = {'Isa': 'ישעיהו', 'Jer': 'ירמיהו', 'Ezek': 'יחזקאל', '1Chr': 'דברי הימים', '2Chr': 'דברי הימים'}
 _cov = [(r_[3], r_[4]) for r_ in rev]; _nw = 0

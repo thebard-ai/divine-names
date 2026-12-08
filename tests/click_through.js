@@ -64,6 +64,31 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   const revRests = await p.$$eval('.rv .rvh .rf', es => es.map(e => e.innerText.trim()).filter(t => t.includes('השאר')));
   console.log('revRests:', JSON.stringify(revRests));
   if (revRests.filter(t => t.includes('ביהושע עד מלכים')).length !== 1) errs.push('Duplicate Former Prophets השאר block: ' + JSON.stringify(revRests));
+  // Test consolidated Claims Tested (1..13, no gaps, controls section, legacy t27->c1 alias, and Show all 1,812 cases)
+  await p.evaluate(() => { location.hash = '#claims?cl=t27&co=t27'; });
+  await p.waitForTimeout(300);
+  const clm = await p.evaluate(() => ({
+    nums: TESTS.map(t => t.n),
+    groups: [TESTS.filter(t => t.group === 'names').length, TESTS.filter(t => t.group === 'controls').length],
+    counts: Object.fromEntries(TESTS.filter(t => t.items && t.items.length).map(t => [t.id, t.items.length])),
+    claimFocus: S.claimFocus,
+    c1Open: !!S.cOpen.c1,
+    controlsHeading: !!document.getElementById('claims-controls'),
+    c1Tables: document.querySelectorAll('#claim-c1 table').length,
+    c4Tables: document.querySelectorAll('#claim-c4 table').length,
+    c10Tables: document.querySelectorAll('#claim-c10 table').length,
+    shownBefore: document.querySelectorAll('#claim-c1 .occ .row').length,
+    hasShowAll: !!document.querySelector('#claim-c1 [data-act="claimall"]')
+  }));
+  await p.click('#claim-c1 [data-act="claimall"]');
+  await p.waitForTimeout(200);
+  clm.shownAfter = await p.$$eval('#claim-c1 .occ .row', rs => rs.length);
+  console.log('claims:', JSON.stringify(clm));
+  if (JSON.stringify(clm.nums) !== JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12,13])) errs.push('Expected claim numbers 1..13, got ' + JSON.stringify(clm.nums));
+  if (clm.groups[0] !== 9 || clm.groups[1] !== 4 || !clm.controlsHeading) errs.push('Expected 9 names + 4 controls with controls heading: ' + JSON.stringify(clm));
+  if (clm.counts.c1 !== 1812 || clm.counts.c2 !== 100 || clm.counts.c4 !== 348 || clm.counts.c6 !== 194 || clm.counts.c10 !== 1233 || clm.counts.c11 !== 446) errs.push('Unexpected consolidated claim item counts: ' + JSON.stringify(clm.counts));
+  if (clm.claimFocus !== 'c1' || !clm.c1Open || clm.c1Tables !== 2 || clm.c4Tables !== 2 || clm.c10Tables !== 2) errs.push('Legacy alias or multi-table rendering failed: ' + JSON.stringify(clm));
+  if (clm.shownBefore !== 1000 || !clm.hasShowAll || clm.shownAfter !== 1812) errs.push('Show all >1,000 items failed: ' + JSON.stringify(clm));
   console.log('errors:', JSON.stringify(errs));
   await b.close();
   if (errs.length) process.exit(1);
