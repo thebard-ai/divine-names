@@ -17,12 +17,12 @@ The files under `sources/` are copied unchanged from the projects below. They ar
 
 ## Clause tags: `sources/bhsa/`
 
-- **What:** eleven feature files from the BHSA (Biblia Hebraica Stuttgartensia Amstelodamensis), version 2021, in Text-Fabric format: `otype`, `oslots`, `book`, `chapter`, `verse`, `g_cons`, `lex`, `sp`, `function`, `typ`, `txt`. The `txt` feature marks each clause as narration, speech or discourse.
+- **What:** eleven feature files from the BHSA (Biblia Hebraica Stuttgartensia Amstelodamensis), version 2021, in Text-Fabric format: `otype`, `oslots`, `book`, `chapter`, `verse`, `g_cons`, `lex`, `sp`, `function`, `typ`, `txt`. Across all 39 books `function` and `sp` supply phrase-level grammatical roles (subject, direct object, predicate verb), and `txt` marks each clause as narration, speech or discourse.
 - **From:** Eep Talstra Centre for Bible and Computer (ETCBC), Vrije Universiteit Amsterdam, https://github.com/ETCBC/bhsa
 - **Licence:** Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0). **Non-commercial use only.**
 - **Credit:** Eep Talstra Centre for Bible and Computer. Encoders: Constantijn Sikkel, Ulrik Petersen and Dirk Roorda.
 
 ## What this means for this repository
 
-- `site/data.json` is built from all three sources. Its narrator and speech tags for יהושע to דברי הימים come from the BHSA, so the non-commercial condition applies to that file as well.
+- `site/data.json` is built from all three sources. Its narrator and speech tags for יהושע to דברי הימים, and its grammatical roles across all 39 books, come from the BHSA, so the non-commercial condition applies to that file as well.
 - The scripts, the hand labels and the page are original to this project. No licence has been chosen for them yet.

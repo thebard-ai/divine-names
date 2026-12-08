@@ -6,6 +6,7 @@ sys.path.insert(0, PIPE)
 from groups import find_groups, strip, base
 NEW = {'Isa': 'Jesaia', 'Jer': 'Jeremia', 'Ezek': 'Ezechiel', 'Hos': 'Hosea', 'Joel': 'Joel', 'Amos': 'Amos', 'Obad': 'Obadia', 'Jonah': 'Jona', 'Mic': 'Micha',
        'Nah': 'Nahum', 'Hab': 'Habakuk', 'Zeph': 'Zephania', 'Hag': 'Haggai', 'Zech': 'Sacharia', 'Mal': 'Maleachi',
+       'Ps': 'Psalmi', 'Prov': 'Proverbia', 'Song': 'Canticum', 'Lam': 'Threni', 'Eccl': 'Ecclesiastes',
        'Ruth': 'Ruth', 'Dan': 'Daniel', 'Ezra': 'Esra', 'Neh': 'Nehemia', 'Job': 'Iob', 'Esth': 'Esther',
        '1Chr': 'Chronica_I', '2Chr': 'Chronica_II', 'Josh': 'Josua', 'Judg': 'Judices', '1Sam': 'Samuel_I', '2Sam': 'Samuel_II', '1Kgs': 'Reges_I', '2Kgs': 'Reges_II',
        'Gen': 'Genesis', 'Exod': 'Exodus', 'Lev': 'Leviticus', 'Num': 'Numeri', 'Deut': 'Deuteronomium'}
@@ -13,6 +14,48 @@ TR = dict(zip('>BGDHWZXVJKLMNS<PYQRFCT', 'אבגדהוזחטיכלמנסעפצק
 FIN = str.maketrans('ךםןףץ', 'כמנפצ')
 def heb(s): return ''.join(TR.get(ch, '') for ch in s)
 def letters(t): return re.sub('[^א-ת]', '', t).translate(FIN)
+def align_words(oshb_words, bhsa_words):
+    """Map each OSHB word index to BHSA word indices (o2b) and each BHSA word index to an OSHB word index (b2o)."""
+    A = [letters(w['t']) for w in oshb_words]
+    Bc = [heb(w[0]) for w in bhsa_words]
+    sa, sb = ''.join(A), ''.join(Bc)
+    a2o = [oi for oi, x in enumerate(A) for _ in range(len(x))]
+    b2bi = [bi for bi, x in enumerate(Bc) for _ in range(len(x))]
+    o2b = [[] for _ in oshb_words]
+    b2o = [0] * len(bhsa_words)
+    if sa == sb:
+        for pos in range(len(sa)):
+            oi, bi = a2o[pos], b2bi[pos]
+            if bi not in o2b[oi]: o2b[oi].append(bi)
+            b2o[bi] = oi
+    else:
+        sm = difflib.SequenceMatcher(None, sa, sb, autojunk=False)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag == 'equal':
+                for k in range(i2 - i1):
+                    oi, bi = a2o[i1 + k], b2bi[j1 + k]
+                    if bi not in o2b[oi]: o2b[oi].append(bi)
+                    b2o[bi] = oi
+            elif tag == 'replace' and i2 > i1 and j2 > j1:
+                for posA in range(i1, i2):
+                    posB = j1 + min(j2 - j1 - 1, int((posA - i1) * (j2 - j1) / (i2 - i1)))
+                    oi, bi = a2o[posA], b2bi[posB]
+                    if bi not in o2b[oi]: o2b[oi].append(bi)
+                for posB in range(j1, j2):
+                    posA = i1 + min(i2 - i1 - 1, int((posB - j1) * (i2 - i1) / (j2 - j1)))
+                    oi, bi = a2o[posA], b2bi[posB]
+                    if bi not in o2b[oi]: o2b[oi].append(bi)
+                    b2o[bi] = oi
+    for oi in range(len(oshb_words)):
+        if not o2b[oi]:
+            o2b[oi] = o2b[oi - 1][:] if oi > 0 else [0]
+    return o2b, b2o
+def pick_bhsa_word(bhsa_words, bis):
+    """Choose the stem/content BHSA slot rather than a split prefix (conj/prep/art)."""
+    for bi in reversed(bis):
+        if bhsa_words[bi][3] in ('nmpr', 'subs', 'adjv', 'verb'):
+            return bi
+    return bis[-1]
 def load():
     vs = json.load(open(os.path.join(PIPE, 'verses.json')))
     B = json.load(open(os.path.join(PIPE, 'bhsa.json')))

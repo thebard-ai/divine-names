@@ -89,6 +89,41 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   if (clm.counts.c1 !== 1812 || clm.counts.c2 !== 100 || clm.counts.c4 !== 348 || clm.counts.c6 !== 194 || clm.counts.c10 !== 1233 || clm.counts.c11 !== 446) errs.push('Unexpected consolidated claim item counts: ' + JSON.stringify(clm.counts));
   if (clm.claimFocus !== 'c1' || !clm.c1Open || clm.c1Tables !== 2 || clm.c4Tables !== 2 || clm.c10Tables !== 2) errs.push('Legacy alias or multi-table rendering failed: ' + JSON.stringify(clm));
   if (clm.shownBefore !== 1000 || !clm.hasShowAll || clm.shownAfter !== 1812) errs.push('Show all >1,000 items failed: ' + JSON.stringify(clm));
+  // Test BHSA phrase-function syntax across all 39 books (vocative, direct objects, non-adjacent Subj, Ps 121:5, construct isolation)
+  await p.evaluate(() => { location.hash = '#revelations'; });
+  await p.waitForTimeout(300);
+  const bhsa = await p.evaluate(() => {
+    const at = (bk, ch, vr, idx) => {
+      const vi = VIDX[BOOK_EN.indexOf(bk) + '.' + ch + '.' + vr];
+      const gs = GV[vi].map(id => G[id]);
+      const g = gs[idx];
+      return g ? { r: g.r, vb: g.vb >= 0 ? L[g.vb][0] : null, hd: g.hd >= 0 ? L[g.hd][0] : null } : null;
+    };
+    const torahRest = Array.from(document.querySelectorAll('.panel .rv')).find(el => el.innerText.includes('משמות ו׳ עד סוף התורה, השאר'));
+    return {
+      gen15_8: at('Gen', 15, 8, 0),
+      ex18_15: at('Ex', 18, 15, 0),
+      ex33_7: at('Ex', 33, 7, 0),
+      ex19_19: at('Ex', 19, 19, 0),
+      gen35_15: at('Gen', 35, 15, 0),
+      ps121_5_a: at('Ps', 121, 5, 0),
+      ps121_5_b: at('Ps', 121, 5, 1),
+      ex4_14: at('Ex', 4, 14, 0),
+      job29_2: at('Job', 29, 2, 0),
+      torahRestHasEx19_19: torahRest ? torahRest.innerText.includes('שמ׳ יט, יט') : null
+    };
+  });
+  console.log('bhsa:', JSON.stringify(bhsa));
+  if (!bhsa.gen15_8 || bhsa.gen15_8.r !== 'x') errs.push('Expected Gen 15:8 vocative r=x: ' + JSON.stringify(bhsa.gen15_8));
+  if (!bhsa.ex18_15 || bhsa.ex18_15.r !== 'o') errs.push('Expected Ex 18:15 direct object r=o: ' + JSON.stringify(bhsa.ex18_15));
+  if (!bhsa.ex33_7 || bhsa.ex33_7.r !== 'o') errs.push('Expected Ex 33:7 direct object r=o: ' + JSON.stringify(bhsa.ex33_7));
+  if (!bhsa.ex19_19 || bhsa.ex19_19.r !== 's' || bhsa.ex19_19.vb !== '6030') errs.push('Expected Ex 19:19 r=s vb=6030 (ענה): ' + JSON.stringify(bhsa.ex19_19));
+  if (bhsa.torahRestHasEx19_19 !== false) errs.push('Expected Torah revelations rest not to include Ex 19:19: ' + JSON.stringify(bhsa.torahRestHasEx19_19));
+  if (!bhsa.gen35_15 || bhsa.gen35_15.r !== 's' || bhsa.gen35_15.vb !== '1696') errs.push('Expected Gen 35:15 r=s vb=1696 (דבר): ' + JSON.stringify(bhsa.gen35_15));
+  if (!bhsa.ps121_5_a || bhsa.ps121_5_a.r !== 's' || bhsa.ps121_5_a.vb !== '8104') errs.push('Expected Ps 121:5 first ה׳ r=s vb=8104 (שמר): ' + JSON.stringify(bhsa.ps121_5_a));
+  if (!bhsa.ps121_5_b || bhsa.ps121_5_b.r !== 'x') errs.push('Expected Ps 121:5 second ה׳ r=x: ' + JSON.stringify(bhsa.ps121_5_b));
+  if (!bhsa.ex4_14 || bhsa.ex4_14.r !== 'g' || bhsa.ex4_14.hd !== '639') errs.push('Expected Ex 4:14 r=g hd=639 (אף): ' + JSON.stringify(bhsa.ex4_14));
+  if (!bhsa.job29_2 || bhsa.job29_2.r !== 's' || bhsa.job29_2.vb !== '8104') errs.push('Expected Job 29:2 r=s vb=8104 (שמר): ' + JSON.stringify(bhsa.job29_2));
   console.log('errors:', JSON.stringify(errs));
   await b.close();
   if (errs.length) process.exit(1);
