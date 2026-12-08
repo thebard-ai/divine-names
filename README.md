@@ -2,7 +2,7 @@
 
 An interactive study of where and when each divine name is used in Tanakh: ה׳, אלהים, אל, שדי and their compounds, read in the Hebrew original.
 
-**Live version:** https://claude.ai/artifact/VD9SYbsFwHaH5DCxNWhd98
+**Live version:** https://thebard-ai.github.io/divine-names/
 
 A project of Rabbi David Pardo. The theory under test, the method and the corrections are his. The tagging and the code were built with Claude.
 
@@ -31,7 +31,7 @@ Each name carries: whether it stands in a fixed formula (כה אמר ה׳, נא�
 - **Same phrase, two names**: one head word (ארון, מלאך, רוח, איש) with each name.
 - **בחינות side by side**: paired passages in the Torah, דברי הימים beside שמואל and מלכים, and twin passages (מזמור י״ד and נ״ג, שמואל ב׳ כ״ב and מזמור י״ח, and others).
 - **Theory tester**: build your own query and see the result against chance.
-- **Claims tested**: eighteen classical and new claims, each run as a test. Claims 1 to 21 were built on the Torah and נביאים ראשונים; claims 22 to 26 run on all of Tanakh; claims 27 to 29 carry claims 1, 8 and 2 into נביאים אחרונים and כתובים, and claim 13 covers every book. Results are reported by book and by part of Tanakh.
+- **Claims tested**: thirteen classical and new claims, each run as a falsifiable test: nine on divine-name usage across Tanakh, and four language and method controls (אני and אנכי, אחר and אחרי, Chazal's chronological sums, and midrashic phrase rarity). Results are reported by book and by part of Tanakh.
 
 ## Run it
 
@@ -81,7 +81,7 @@ These files are readings of the text, not computed results. They are the part mo
 | `labels4.py` | דברי הימים: 106 speech introductions and קודש/חול rulings |
 | `labels6.py` | נביאים אחרונים: the audience of each oracle (about 70 ranges), קודש/חול rulings, and the hand reading of all fifteen books (the 351 names where the reading differs from the rule) |
 | `labels7.py` | התגלויות (46 scenes; `build.py` adds 88 word-event headings by rule) and ברית episodes (136 occurrences, read pasuk by pasuk) for נביאים אחרונים and כתובים |
-| `coding/t1r_codes.py`, `coding/t13r_codes.py` | Claims 1 and 13 in נביאים אחרונים and כתובים: 857 divine acts and 714 pronouns, coded with the name or pronoun blanked |
+| `coding/t1r_codes.py`, `coding/t13r_codes.py` | Claims 1 and 10 (אני / אנכי) in נביאים אחרונים and כתובים: 857 divine acts and 714 pronouns, coded with the name or pronoun blanked |
 | `outsider_addressee.py` | To whom each outsider is speaking when they name God (348 names) |
 | `know_ledger.py` | Every וידעו כי אני ה׳ (91): who is to know, and through what |
 | `labels5.py` | The rest of כתובים: 101 speech introductions, the rules for poetry, and קודש/חול rulings (Aramaic included) |
@@ -96,8 +96,8 @@ Rulings on קודש and חול cite their source in a Hebrew note (for example �
 - Narrator versus speech in the Torah is hand-labelled. From יהושע on it comes from the ETCBC clause tags. The two methods agree on 1,596 of 1,603 names where they overlap (בראשית to במדבר).
 - Chapter, verse and פ/ס breaks follow the Leningrad Codex as published by the Open Scriptures Hebrew Bible. The פ/ס breaks differ in a few places from the Rambam's list.
 - In נביאים אחרונים the split between a prophet speaking in God's name and in his own voice was read from a few words of context around each name. The blind check suggests about one name in ten marked as the prophet's own voice is arguable as God's "I".
-- Past מלכים ב׳, התגלויות lists 46 scenes chosen by hand and 88 "ויהי דבר ה׳ אל…" headings added by rule. The hand codings for claims 1, 2 and 13 in נביאים אחרונים and כתובים were done by one reader. A blind second reader coded a random 150 of the 857 acts (`coding/t1r_blind.py`, `coding/t1r_blind_codes.py`) and agreed on 134 (89%, kappa 0.86); the pronouns and the וה׳ cases have not been checked by a second reader.
-- In "Claims tested", claims 3, 5, 18, 19 and 21 run on תורה and נביאים ראשונים (eleven books), and oaths and the hand-picked ידע ledger in "בריתות and ידיעה" likewise stop at מלכים ב׳; the remaining claims cover all of Tanakh (either directly or via paired claims 24 and 27–29).
+- Past מלכים ב׳, התגלויות lists 46 scenes chosen by hand and 88 "ויהי דבר ה׳ אל…" headings added by rule. The hand codings for Claims 1, 2 and 10 in נביאים אחרונים and כתובים were done by one reader. A blind second reader coded a random 150 of the 857 acts (`coding/t1r_blind.py`, `coding/t1r_blind_codes.py`) and agreed on 134 (89%, kappa 0.86); the pronouns and the וה׳ cases have not been checked by a second reader.
+- In "Claims tested", Claims 3, 5 and 8 (and Control 12, Chazal's Torah chronology) run on תורה and נביאים ראשונים (eleven books), Claim 7 runs on נביאים אחרונים, and oaths and the hand-picked ידע ledger in "בריתות and ידיעה" likewise stop at מלכים ב׳; the remaining eight tests cover all thirty-nine books of Tanakh directly.
 - תהלים has no פ/ס breaks in this edition, so each psalm is one unit.
 - Titles used as metaphors in תהלים (צור, מגן, רועה, מלך) are not counted as names.
 - איוב and his companions are classed as outsiders, and רות with Israel. Both are judgment calls; see the notes in `labels5.py`.
