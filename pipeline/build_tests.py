@@ -14,7 +14,7 @@ frac = lambda a, b: f'{a} of {b} ({pct(a, b)})' if b else '—'
 BKL = {'Gen': 'G', 'Exod': 'E', 'Lev': 'L', 'Num': 'N', 'Deut': 'D', 'Josh': 'Jos', 'Judg': 'Jdg', '1Sam': '1S', '2Sam': '2S', '1Kgs': '1K', '2Kgs': '2K'}
 BHE = {'Gen': 'בראשית', 'Exod': 'שמות', 'Lev': 'ויקרא', 'Num': 'במדבר', 'Deut': 'דברים', 'Josh': 'יהושע', 'Judg': 'שופטים', '1Sam': 'שמואל א׳', '2Sam': 'שמואל ב׳', '1Kgs': 'מלכים א׳', '2Kgs': 'מלכים ב׳'}
 NEV = ('Josh', 'Judg', '1Sam', '2Sam', '1Kgs', '2Kgs')
-YF = ('YHVH', 'YHVH_ELOHIM', 'YHVH_ELOHEI', 'YHVH_TZEVAOT')
+YF = ('YHVH', 'YHVH_ELOHIM', 'YHVH_ELOHEI', 'YHVH_TZEVAOT', 'ADONAI_YHVH')
 T2W = {'N14:9': 'H', 'N30:6': 'H', 'N30:9': 'H', 'N30:13': 'H', 'D4:21': 'D', 'D17:16': 'S', 'D26:18': 'H', 'D31:2': 'S', 'D31:8': 'H', 'D32:30': 'D',
        'Jos10:11': 'D', 'Jos23:5': 'D', 'Jdg1:22': 'H', '1S1:5': 'D', '1S3:19': 'H', '1S9:15': 'S', '1S9:17': 'S', '1S12:12': 'N', '1S15:35': 'N', '1S16:7': 'N',
        '1S16:18': 'H', '1S17:37': 'H', '1S18:14': 'H', '1S24:20': 'H', '1S26:23': 'J', '1S28:16': 'D', '2S5:10': 'H', '2S7:1': 'H', '2S10:12': 'N', '2S12:24': 'H',
