@@ -200,45 +200,89 @@ for k, surf, st_, kind, note in L3.ST + L4.ST + L5.ST + L6.ST:
     if nth: hit = [hit[nth - 1]]
     for g in hit: g['s'], g['k'], g['nt'] = st_, kind, note
 
-# ---------- syntax heuristics
-def is_verb(w, allow=('p', 'q', 'i', 'w', 'j', 'c', 'r')):
-    p = w['p']
-    if not p.startswith('V') or len(p) < 3:
-        return False
-    t = p[2]
-    if t not in allow:
-        return False
-    if t in 'pqiwj':
-        return len(p) > 3 and p[3] == '3'
-    return True
+# ---------- syntax (ETCBC BHSA phrase functions across all 39 books + same-phrase construct heads)
+import align
+BV = json.load(open(os.path.join(PIPE, 'bhsa.json'), encoding='utf8'))['v']
+c_words = collections.defaultdict(list)  # clause_id -> [(ord_k, vi, bi, word_tuple), ...]
+valign = {}
+ord_k = 0
+for vi, v in enumerate(vs):
+    bw = BV[align.NEW[v['b']]][f"{v['c']}:{v['v']}"]
+    c_map_local = []
+    for bi, item in enumerate(bw):
+        ord_k += 1
+        c_words[item[2]].append((ord_k, vi, bi, item))
+        c_map_local.append(ord_k)
+    valign[vi] = (bw, c_map_local, None, None)
+
+def get_valign(vi):
+    bw, ords, o2b, b2o = valign[vi]
+    if o2b is None:
+        o2b, b2o = align.align_words(vs[vi]['w'], bw)
+        valign[vi] = (bw, ords, o2b, b2o)
+    return bw, ords, o2b, b2o
 
 PREPS = {'b', 'l', 'k', 'm'}
+group_end = {}  # (vi, end_i) -> (phrase_id, role)
 for g in gs:
-    W = vs[g['vi']]['w']
+    vi = g['vi']
+    W = vs[vi]['w']
     i, n = g['i'], g['n']
     first = W[i]
     prev = W[i - 1] if i > 0 else None
     prev2 = W[i - 2] if i > 1 else None
-    nxt = W[i + n] if i + n < len(W) else None
-    role, vb, hd = 'x', -1, -1
     pre = [p for p in first['pre'] if p in PREPS]
-    has_rd = first['p'].startswith('Rd')  # not used; pos is main segment
-    if prev is not None and prev['p'].startswith('N') and prev['p'].endswith('c') and not prev['suf'] \
-            and base(prev['l']) not in ('3068', '430', '410', '136'):
+
+    bw, ords, o2b, _ = get_valign(vi)
+    bi = align.pick_bhsa_word(bw, o2b[i])
+    wb = bw[bi]
+    cid, fn, ph = wb[2], wb[4], wb[5]
+    my_ord = ords[bi]
+    bi_prev = align.pick_bhsa_word(bw, o2b[i - 1]) if i > 0 else -1
+
+    is_prev_c = (
+        prev is not None and not prev['suf'] and bw[bi_prev][5] == ph
+        and base(prev['l']) not in ('3068', '3069', '430', '410', '136', '426')
+        and (((prev['p'].startswith('N') or prev['p'].startswith('A') or re.match(r'^V.[rs]', prev['p'])) and prev['p'].endswith('c'))
+             or base(prev['l']) == '639')
+    )
+    is_aramaic_di_c = (
+        prev is not None and base(prev['l']) == '1768'
+        and prev2 is not None and prev2['p'].startswith('N')
+        and bw[bi_prev][5] == ph
+    )
+    prev_grp = group_end.get((vi, i))
+    appos_to_non_subj = (
+        prev_grp is not None and prev_grp[0] == ph and prev_grp[1] in ('g', 'p')
+        and 'c' not in first['pre']
+    )
+
+    role, vb, hd = 'x', -1, -1
+    if is_prev_c:
         role, hd = 'g', prev['li']
+    elif is_aramaic_di_c:
+        role, hd = 'g', prev2['li']
     elif pre:
         role, hd = 'p', lem(pre[0])
-    elif prev is not None and prev['p'].startswith('R') and not prev['suf']:
+    elif prev is not None and not prev['suf'] and (prev['p'].startswith('R') or base(prev['l']) == '7125'):
         role, hd = 'p', prev['li']
-    elif prev is not None and base(prev['l']) == '853' and not prev['suf']:
+    elif appos_to_non_subj:
+        role = 'x'
+    elif fn == 'Objc' or (prev is not None and base(prev['l']) == '853' and not prev['suf']):
         role = 'o'
-    elif prev is not None and is_verb(prev):
-        role, vb = 's', prev['li']
-    elif prev is not None and prev['suf'] and prev['p'][:1] in ('R', 'T') and prev2 is not None and is_verb(prev2):
-        role, vb = 's', prev2['li']
-    elif nxt is not None and is_verb(nxt, allow=('p', 'q', 'i', 'w', 'j', 'r')):
-        role, vb = 's', nxt['li']
+    elif fn in ('Subj', 'ExsS', 'IntS', 'ModS', 'NCoS', 'PrcS'):
+        cws = c_words[cid]
+        v_cands = [x for x in cws if x[3][3] == 'verb' and x[3][4] in ('Pred', 'PreO', 'PreS', 'PtcO')]
+        if not v_cands:
+            v_cands = [x for x in cws if x[3][3] == 'verb' and x[3][4] == 'PreC']
+        if v_cands:
+            best_o, v_vi, v_bi, best_w = min(v_cands, key=lambda x: abs(x[0] - my_ord))
+            _, _, _, v_b2o = get_valign(v_vi)
+            vw = vs[v_vi]['w'][v_b2o[v_bi]]
+            if vw['p'].startswith('V') and not (best_w[4] == 'PreC' and len(vw['p']) >= 3 and vw['p'][2] == 's'):
+                role, vb = 's', vw['li']
     g['r'], g['vb'], g['hd'] = role, vb, hd
+    group_end[(vi, i + n)] = (ph, role)
     # form of an elohim/el token (last token of the group carries it)
     last = W[i + n - 1]
     f = ''

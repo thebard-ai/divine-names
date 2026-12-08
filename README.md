@@ -64,7 +64,7 @@ Rebuild `site/data.json` from the source texts. This needs Python 3.9 or later a
 
 1. `parse.py` reads the Hebrew text with a lemma on every word.
 2. `groups.py` finds each divine name by lemma and joins compounds (ה׳ אלהי ישראל is one name, not two).
-3. `bhsa.py` and `align.py` attach each name in the Prophets and the narrative books of כתובים to its clause in the ETCBC database, which says whether the clause is narration or speech.
+3. `bhsa.py` and `align.py` load the ETCBC database across all thirty-nine books, supplying phrase-level syntax roles (subject, direct object, predicate verb) in every book and narrator-versus-speech clause tags from יהושע on.
 4. `speak3.py` works out the speaker, using the hand-labelled speech introductions. In poetry the speaker is set by rule (`labels5.py`): a psalm belongs to the name in its heading.
 5. Formulas are found by rule in every book (`slots.py`). In נביאים אחרונים a rule makes the first pass at the voice (`speak6.py`), and then every name outside the formulas and outside narration was read by hand: 1,342 names, of which the reading changed 351 (`labels6.HAND`). A second reader, blind to those labels, then read a random 150 names with full context and agreed on 136 (91%).
 6. `build.py` assembles everything, runs the claims (`build_tests.py`) and the synoptic comparison (`synoptic.py`), and writes `site/data.json`.
@@ -116,4 +116,4 @@ node tests/click_through.js      # prints "errors: []" when every view renders
 
 The source texts belong to their publishers and keep their own licences. See [SOURCES.md](SOURCES.md).
 
-Because the narrator and speech tags come from the ETCBC database (CC BY-NC 4.0), `site/data.json` may not be used commercially.
+Because the narrator and speech tags and the clause syntax roles come from the ETCBC database (CC BY-NC 4.0), `site/data.json` may not be used commercially.
