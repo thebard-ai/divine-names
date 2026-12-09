@@ -33,9 +33,12 @@ BEN11 = {'Gen': 'Bereshit', 'Exod': 'Shemot', 'Lev': 'Vayikra', 'Num': 'Bamidbar
          'Josh': 'Yehoshua', 'Judg': 'Shoftim', '1Sam': '1 Shmuel', '2Sam': '2 Shmuel', '1Kgs': '1 Melachim', '2Kgs': '2 Melachim'}
 BKH = {'Gen': 'בראשית', 'Exod': 'שמות', 'Lev': 'ויקרא', 'Num': 'במדבר', 'Deut': 'דברים',
        'Josh': 'יהושע', 'Judg': 'שופטים', '1Sam': 'שמואל א׳', '2Sam': 'שמואל ב׳', '1Kgs': 'מלכים א׳', '2Kgs': 'מלכים ב׳',
-       'Isa': 'ישעיהו', 'Jer': 'ירמיהו', 'Ezek': 'יחזקאל', 'Ps': 'תהלים', 'Job': 'איוב',
-       'Ezra': 'עזרא', 'Neh': 'נחמיה', '1Chr': 'דברי הימים א׳', '2Chr': 'דברי הימים ב׳',
-       'Lam': 'איכה', 'Prov': 'משלי', 'Dan': 'דניאל', 'Eccl': 'קהלת'}
+       'Isa': 'ישעיהו', 'Jer': 'ירמיהו', 'Ezek': 'יחזקאל',
+       'Hos': 'הושע', 'Joel': 'יואל', 'Amos': 'עמוס', 'Obad': 'עובדיה', 'Jonah': 'יונה', 'Mic': 'מיכה',
+       'Nah': 'נחום', 'Hab': 'חבקוק', 'Zeph': 'צפניה', 'Hag': 'חגי', 'Zech': 'זכריה', 'Mal': 'מלאכי',
+       'Ps': 'תהלים', 'Prov': 'משלי', 'Job': 'איוב', 'Song': 'שיר השירים', 'Ruth': 'רות', 'Lam': 'איכה',
+       'Eccl': 'קהלת', 'Esth': 'אסתר', 'Dan': 'דניאל', 'Ezra': 'עזרא', 'Neh': 'נחמיה',
+       '1Chr': 'דברי הימים א׳', '2Chr': 'דברי הימים ב׳'}
 
 st = lambda s: re.sub('[֑-ׇ]', '', s)
 letters_only = lambda t: ''.join(ch for ch in t if '\u05d0' <= ch <= '\u05ea')
@@ -130,16 +133,33 @@ C3 = {
     'אתי הגתי': 'heard', 'הכושי': 'heard', 'ארונה': 'heard', 'חירם': 'heard', 'מלכת שבא': 'heard',
     'עבדי מלך ארם': 'witnessed', 'איזבל': 'heard', 'עבדי בן הדד': 'heard', 'בן הדד': 'heard',
     'אנשי מלך אשור': 'witnessed', 'מלך אשור': 'witnessed', 'רבשקה': 'heard', 'סנחריב': 'heard',
+    'מלך בבל': 'none', 'נבוזראדן': 'heard', 'רב החבל': 'none', 'המלחים': 'heard', 'מלך נינוה': 'heard',
+    'השטן': 'revelation', 'המבשר': 'none', 'אשת איוב': 'none',
+    'איוב': 'none', 'אליפז': 'none', 'בלדד': 'none', 'צופר': 'none', 'אליהוא': 'none',
+    'נבוכדנצר': 'witnessed', 'המלכה': 'witnessed', 'בלשאצר': 'heard', 'הסרכים': 'heard',
+    'כורש': 'heard', 'צרי יהודה ובנימין': 'heard', 'תתני': 'heard', 'ארתחשסתא': 'heard',
+    'חורם': 'heard', 'נכו': 'none',
 }
 
-SH5 = {
-    'G17:1': ('הקב״ה אל אברם', 'פרו ורבו · זרע · ארץ · ברית', 'yes', 'yes'),
-    'G28:3': ('יצחק אל יעקב', 'פרו ורבו · זרע · ארץ', 'yes', 'yes'),
-    'G35:11': ('הקב״ה אל יעקב', 'פרו ורבו · זרע · ארץ · מלכים', 'yes', 'yes'),
-    'G43:14': ('יעקב אל בניו', 'רחמים לפני האיש', 'no', 'yes'),
-    'G48:3': ('יעקב אל יוסף', 'פרו ורבו · זרע · ארץ', 'yes', 'yes'),
-    'G49:25': ('יעקב אל יוסף', 'ברכות שדים ורחם', 'no', 'yes'),
-    'E6:3': ('הקב״ה אל משה', 'ארץ · ברית', 'yes', 'yes'),
+JOB_BLOW5 = {'Job5:17', 'Job6:4', 'Job21:20', 'Job23:16', 'Job27:2', 'Job27:13', 'Job40:2'}
+SH5_NONJOB = {
+    'Gen17:1': ('הקב״ה אל אברם', 'פרו ורבו · זרע · ארץ · ברית', 'yes', 'yes', 'promise'),
+    'Gen28:3': ('יצחק אל יעקב', 'פרו ורבו · זרע · ארץ', 'yes', 'yes', 'promise'),
+    'Gen35:11': ('הקב״ה אל יעקב', 'פרו ורבו · זרע · ארץ · מלכים', 'yes', 'yes', 'promise'),
+    'Gen43:14': ('יעקב אל בניו', 'רחמים לפני האיש', 'no', 'yes', 'providence'),
+    'Gen48:3': ('יעקב אל יוסף', 'פרו ורבו · זרע · ארץ', 'yes', 'yes', 'promise'),
+    'Gen49:25': ('יעקב אל יוסף', 'ברכות שדים ורחם', 'no', 'yes', 'providence'),
+    'Exod6:3': ('הקב״ה אל משה', 'ארץ · ברית', 'yes', 'yes', 'promise'),
+    'Num24:4': ('בלעם, במשלו', 'מחזה שדי יחזה · נפל וגלוי עינים', 'no', 'yes', 'vision'),
+    'Num24:16': ('בלעם, במשלו', 'מחזה שדי יחזה · נפל וגלוי עינים', 'no', 'yes', 'vision'),
+    'Isa13:6': ('ישעיהו, משא בבל', 'קרוב יום ה׳ · כשד משדי יבוא', 'no', 'yes', 'blow'),
+    'Ezek1:24': ('יחזקאל, במראה', 'קול כנפיהם כקול מים רבים כקול שדי', 'no', 'yes', 'vision'),
+    'Ezek10:5': ('יחזקאל, במראה', 'קול כנפי הכרובים … כקול אל שדי בדברו', 'no', 'yes', 'vision'),
+    'Joel1:15': ('יואל, על השד', 'קרוב יום ה׳ וכשד משדי יבוא', 'no', 'yes', 'blow'),
+    'Ps68:15': ('דוד, מזמור', 'בפרש שדי מלכים בה תשלג בצלמון', 'no', 'yes', 'providence'),
+    'Ps91:1': ('המשורר', 'ישב בסתר עליון בצל שדי יתלונן', 'no', 'yes', 'providence'),
+    'Ruth1:20': ('נעמי אל נשי בית לחם', 'קראן לי מרא כי המר שדי לי מאד', 'no', 'yes', 'blow'),
+    'Ruth1:21': ('נעמי אל נשי בית לחם', 'ה׳ ענה בי ושדי הרע לי', 'no', 'yes', 'blow'),
 }
 
 SPATIAL8 = {'G24:61', 'G32:20', 'G35:5', 'G37:17', 'G44:4', 'E3:1', 'E11:5', 'E14:8'}
@@ -392,7 +412,7 @@ def make_all_tests(vs, gs, vidx, NT, NL, NK, revs, prophet):
     })
 
     # =========================================================================
-    # CLAIM 3: Kuzari reason vs prophecy (Torah and נביאים ראשונים: 137 cases)
+    # CLAIM 3: Kuzari reason vs prophecy (all of Tanakh: 370 cases)
     # =========================================================================
     LAB3 = {
         'heard': 'had heard the name from Israel or a messenger',
@@ -401,64 +421,93 @@ def make_all_tests(vs, gs, vidx, NT, NL, NK, revs, prophet):
         'none': 'no contact in the text',
     }
 
-    def contact3(g, k):
-        if old(g['vi']):
+    def contact3(g):
+        vi = g['vi']
+        v = vs[vi]
+        if old(vi):
+            k = K11(vi)
             e = EXP3.get(k) or ('witnessed' if k[0] == 'E' else None)
             assert e, k
             return e
         sw = g['sw']
+        ref = f"{v['b']}{v['c']}:{v['v']}"
         if sw == 'בלעם':
-            return 'none' if k == 'N22:8' else 'revelation'
+            return 'none' if ref == 'Num22:8' else 'revelation'
         if sw in ('פלשתים', 'סרני פלשתים'):
-            return 'heard' if k.startswith('1S4:') else 'witnessed'
+            return 'heard' if ref.startswith('1Sam4:') else 'witnessed'
         if sw == 'האלמנה הצרפית':
-            return 'none' if k == '1K17:12' else 'witnessed'
+            return 'none' if ref == '1Kgs17:12' else 'witnessed'
         if sw == 'נעמן':
-            return 'heard' if k == '2K5:11' else 'witnessed'
-        assert sw in C3, (sw, k)
+            return 'heard' if ref == '2Kgs5:11' else 'witnessed'
+        if sw == 'דריוש':
+            return 'witnessed' if ref == 'Dan6:27' else 'heard'
+        assert sw in C3, (sw, ref)
         return C3[sw]
 
     items3 = []
     by3 = collections.OrderedDict()
     for gi, g in enumerate(gs):
-        if g['vi'] >= NL:
-            break
         if g['s'] != 'C' and g['sc'] == 'U':
-            cd = contact3(g, K11(g['vi']))
+            cd = contact3(g)
             y = isY(g)
             items3.append({'g': gi, 'code': cd, 'note': 'says ה׳' if y else ''})
-            key_ = (g['sw'], 'T' if g['vi'] < NT else 'N')
+            key_ = (g['sw'], part_of(g['vi']))
             b_ = by3.setdefault(key_, collections.Counter())
             b_['y' if y else 'o'] += 1
             b_['e:' + cd] += 1
-    assert len(items3) == 137, len(items3)
+    assert len(items3) == 370, len(items3)
 
-    rows3 = [[sw, 'Torah' if p_ == 'T' else 'נביאים ראשונים', c_['y'], c_['o'], ', '.join(k_[2:] for k_ in c_ if k_.startswith('e:'))]
-             for (sw, p_), c_ in by3.items()]
+    rows3_parts = []
+    SCOPES3 = (
+        ('תורה', lambda v, vi: vi < NT),
+        ('נביאים ראשונים', lambda v, vi: NT <= vi < NL),
+        ('נביאים אחרונים', lambda v, vi: NL <= vi < NK),
+        ('איוב (א׳–ב׳, prologue)', lambda v, vi: v['b'] == 'Job' and v['c'] <= 2),
+        ('איוב (ג׳–ל״ז, dialogues)', lambda v, vi: v['b'] == 'Job' and v['c'] >= 3),
+        ('דניאל, עזרא ודברי הימים', lambda v, vi: v['b'] in ('Dan', 'Ezra', '2Chr')),
+        ('כל התנ״ך', lambda v, vi: True),
+    )
+    for label, filt in SCOPES3:
+        sub = [it for it in items3 if filt(vs[gs[it['g']]['vi']], gs[it['g']]['vi'])]
+        sy = sum(1 for it in sub if it['note'])
+        so = len(sub) - sy
+        nc = [it for it in sub if it['code'] == 'none']
+        ncy = sum(1 for it in nc if it['note'])
+        rows3_parts.append([label, len(sub), sy, so, f"{len(nc) - ncy} of {len(nc)}" if nc else '-'])
+
+    rows3_spk = [[sw, prt, c_['y'], c_['o'], ', '.join(k_[2:] for k_ in c_ if k_.startswith('e:'))]
+                 for (sw, prt), c_ in by3.items()]
     ny3 = sum(1 for i in items3 if i['note'])
     cex3 = [i for i in items3 if i['note'] and i['code'] == 'none']
     nn3 = [i for i in items3 if i['code'] == 'none' and not i['note']]
-    pv3 = [i for i in items3 if gs[i['g']]['vi'] >= NT]
+    nc_all3 = len(cex3) + len(nn3)
+    job_dlg3 = [i for i in items3 if vs[gs[i['g']]['vi']]['b'] == 'Job' and vs[gs[i['g']]['vi']]['c'] >= 3]
+    job_dlg_ok = sum(1 for i in job_dlg3 if not i['note'])
+    pv3 = [i for i in items3 if NT <= gs[i['g']]['vi'] < NL]
     pvy3 = sum(1 for i in pv3 if i['note'])
 
     tests.append({
         'id': 'c3', 'n': 3, 'group': 'names',
         'title': 'אלהים is reached by reason, ה׳ by prophecy and testimony',
-        'verdict': 'Mostly holds: two counterexamples, and the test stays easy to pass',
+        'verdict': f"Holds across {len(nn3)} of {nc_all3} no-contact names ({pct(len(nn3), nc_all3)}); {len(cex3)} counterexamples",
         'source': 'כוזרי, מאמר רביעי (from memory, not rechecked today)',
         'claim': 'אלהים is a general term that any thinking person arrives at. ה׳ is a proper name, known only through direct experience or reliable report.',
         'prediction': 'No outsider should say ה׳ before hearing it from Israel or a divine messenger, or witnessing His acts. Outsiders with no such contact should say אלהים or אל.',
-        'method': f"All {len(items3)} places in the Torah and נביאים ראשונים where someone outside Israel says a sacred name. For each I recorded what contact the text shows before that moment.",
-        'headline': (f"Outsiders say ה׳ {ny3} times. {ny3 - len(cex3)} follow hearing the name or seeing His acts. "
-                     f"{len(cex3)} do not: בלעם’s first words (במדבר כ״ב, ח׳), spoken before any contact is narrated, and the widow of צרפת, who greets אליהו with חי ה׳ אלהיך (מלכים א׳ י״ז, י״ב). "
-                     f"The other {len(nn3)} names said by people with no contact in the text are all אלהים or אל."),
-        'table': {'cols': ['Speaker', 'Where', 'Says ה׳', 'Says another name', 'Contact before speaking'], 'rows': rows3, 'he': [0]},
+        'method': f"All {len(items3)} places across all thirty-nine books of Tanakh where someone outside Israel says a sacred name. For each I recorded what contact the text shows before that speaker speaks.",
+        'headline': (f"Across all of Tanakh, outsiders say ה׳ {ny3} times and other names {len(items3) - ny3} times; {ny3 - len(cex3)} of the {ny3} uses of ה׳ follow hearing the name, witnessing His acts, or a vision. "
+                     f"Among {nc_all3} occurrences with no prior contact in the text, {len(nn3)} ({pct(len(nn3), nc_all3)}) avoid ה׳, including {job_dlg_ok} of {len(job_dlg3)} in the dialogues of איוב. "
+                     f"Six occurrences stand against the rule: בלעם at במדבר כ״ב, ח׳, the widow of צרפת at מלכים א׳ י״ז, י״ב, and איוב at א׳, כ״א (3 times) and י״ב, ט׳."),
+        'tables': [
+            {'title': 'By part of Tanakh', 'cols': ['Scope', 'Names', 'Says ה׳', 'Says another name', 'No contact: avoids ה׳'], 'rows': rows3_parts, 'he': [0]},
+            {'title': 'By speaker', 'cols': ['Speaker', 'Where', 'Says ה׳', 'Says another name', 'Contact before speaking'], 'rows': rows3_spk, 'he': [0, 1]},
+        ],
         'notes': [
-            (f"In נביאים ראשונים outsiders say ה׳ more often than not: {frac(pvy3, len(pv3))}. That fits the claim only because nearly all of them live beside Israel. "
-             f"רחב and the גבעונים say שמענו; אכיש has had David with him for sixteen months; נעמן has an Israelite girl in his house."),
-            'Seeing can still lead to אלהים and not to ה׳, as with the חרטמים (אצבע אלהים): the men settled in שומרון see the lions and speak of משפט אלהי הארץ, and the servants of the king of ארם, after losing a battle, speak of אלהי הרים.',
-            'Both counterexamples can be answered (בלעם is a seer; the widow may simply recognise an Israelite prophet), but the answers come from outside the text, which is what the test was meant to avoid.',
-            'Why the test is weak: nearly every outsider who speaks has already met an Israelite, so contact is rarely absent. Outsiders mostly echo the name that was said to them. Pharaoh of Yosef hears only אלהים and says only אלהים.',
+            (f"In נביאים ראשונים outsiders say ה׳ more often than not ({frac(pvy3, len(pv3))}), and in דברי הימים ב׳ and עזרא א׳ they do as well (חורם, מלכת שבא, כורש), because they speak alongside Israel or quote royal decrees acknowledged to ה׳. "
+             f"In יונה the rule plays out step by step: the captain has not heard the name and says אלהים (א׳, ו׳); the sailors hear יונה confess את ה׳ אלהי השמים (א׳, ט׳) and then pray to ה׳ (א׳, י״ד); נינוה hears a four-word warning that never names ה׳ and repents to אלהים (ג׳, ח׳–ט׳)."),
+            (f"איוב is the strongest case for the Kuzari’s distinction outside the Torah: in {job_dlg_ok} of {len(job_dlg3)} divine names across the speeches (ג׳–ל״ז) איוב and his companions use אל, אלוה, שדי or אלהים, never ה׳; "
+             f"the single exception is י״ב, ט׳ (כי יד ה׳ עשתה זאת), beside איוב’s three uses of ה׳ in the prologue (א׳, כ״א). Note also that treating איוב’s circle as outsiders follows בבא בתרא ט״ו ע״ב and is a judgment call."),
+            'In דניאל and עזרא, Nebuchadnezzar, Darius, Balshazzar, Tattenai and Artaxerxes use Aramaic אלהא or עליון across dozens of names even after witnessing miracles; Pharaoh Necho likewise says אלהים (דברי הימים ב׳ ל״ה, כ״א), while only Cyrus’s Hebrew proclamation (עזרא א׳, ב׳–ג׳; דברי הימים ב׳ ל״ו, כ״ג) names ה׳ אלהי השמים.',
+            'Seeing can still lead to אלהים and not to ה׳ (the חרטמים with אצבע אלהים; Nebuchadnezzar with אלהא עלאה), and the Torah/Prophets counterexamples can be answered from outside the text (בלעם is a seer; איוב knows God by tradition). Because contact is present for most speakers outside איוב, the test remains easiest to challenge in prologue/dialogue settings.',
         ],
         'codes': LAB3,
         'items': items3,
@@ -561,44 +610,74 @@ def make_all_tests(vs, gs, vidx, NT, NL, NK, revs, prophet):
     })
 
     # =========================================================================
-    # CLAIM 5: אל שדי: Rashi against Ramban (Torah and נביאים ראשונים: 9 cases)
+    # CLAIM 5: אל שדי: Rashi against Ramban (all of Tanakh: 48 cases)
     # =========================================================================
+    LAB5 = {
+        'promise': 'beside an unfulfilled promise',
+        'vision': 'prophetic vision or heavenly voice',
+        'blow': 'blow, ruin or bitter providence',
+        'providence': 'blessing, shelter, justice or plea',
+    }
     items5 = []
-    rows5 = []
+    rows5_nonjob = []
     for gi, g in enumerate(gs):
-        if g['vi'] >= NL:
-            break
-        if g['cat'] in ('EL_SHADDAI', 'SHADDAI'):
+        if g['s'] != 'C' and g['cat'] in ('EL_SHADDAI', 'SHADDAI'):
             v = vs[g['vi']]
-            k = K11(g['vi'])
-            if old(g['vi']):
-                s = SH5[k]
-                items5.append({'g': gi, 'code': 'promise' if s[2] == 'yes' else 'no promise', 'note': ''})
-                rows5.append([f"{'בראשית' if k[0] == 'G' else 'שמות'} {heb(v['c'])}, {heb(v['v'])}", s[0], s[1], s[2], s[3]])
+            ref = f"{v['b']}{v['c']}:{v['v']}"
+            if v['b'] == 'Job':
+                cd = 'blow' if ref in JOB_BLOW5 else 'providence'
+                items5.append({'g': gi, 'code': cd, 'note': g['sw']})
             else:
-                assert v['b'] == 'Num' and v['c'] == 24, k
-                items5.append({'g': gi, 'code': 'no promise', 'note': ''})
-                rows5.append([f"במדבר {heb(24)}, {heb(v['v'])}", 'בלעם, במשלו', 'מחזה שדי יחזה · נפל וגלוי עינים', 'no', 'yes'])
-    assert len(items5) == 9, len(items5)
+                s = SH5_NONJOB[ref]
+                items5.append({'g': gi, 'code': s[4], 'note': s[0]})
+                rows5_nonjob.append([f"{BKH[v['b']]} {heb(v['c'])}, {heb(v['v'])}", 'אל שדי' if g['cat'] == 'EL_SHADDAI' else 'שדי', s[0], s[1], s[2], s[3]])
+    assert len(items5) == 48, len(items5)
+
+    GROUPS5 = (
+        ('בראשית ושמות ו׳, ג׳', lambda g, v: old(g['vi']), '5 promises to the Avot, 2 blessings'),
+        ('במדבר כ״ד (בלעם)', lambda g, v: v['b'] == 'Num', 'prophetic vision (מחזה שדי)'),
+        ('יהושע עד מלכים ב׳', lambda g, v: NT <= g['vi'] < NL, 'absent from all 4,318 pesukim'),
+        ('ישעיהו ויואל', lambda g, v: v['b'] in ('Isa', 'Joel'), 'destruction (כשד משדי יבוא)'),
+        ('יחזקאל', lambda g, v: v['b'] == 'Ezek', 'sound of the כרובים (once as אל שדי)'),
+        ('תהלים', lambda g, v: v['b'] == 'Ps', 'shelter and victory'),
+        ('רות', lambda g, v: v['b'] == 'Ruth', 'Naomi: המר שדי לי מאד'),
+        ('איוב', lambda g, v: v['b'] == 'Job', 'debates of suffering and justice (31 times)'),
+        ('כל התנ״ך', lambda g, v: True, 'אל שדי fades after the Avot; שדי turns poetic'),
+    )
+    rows5_books = []
+    for label, filt, how_txt in GROUPS5:
+        sub = [i for i in items5 if filt(gs[i['g']], vs[gs[i['g']]['vi']])]
+        esd = sum(1 for i in sub if gs[i['g']]['cat'] == 'EL_SHADDAI')
+        sd = sum(1 for i in sub if gs[i['g']]['cat'] == 'SHADDAI')
+        prom = sum(1 for i in sub if i['code'] == 'promise')
+        rows5_books.append([label, esd, sd, prom, len(sub), how_txt])
+
     nprom5 = sum(1 for i in items5 if i['code'] == 'promise')
+    nesd5 = sum(1 for i in items5 if gs[i['g']]['cat'] == 'EL_SHADDAI')
+    nsd5 = len(items5) - nesd5
+    njob5 = sum(1 for i in items5 if vs[gs[i['g']]['vi']]['b'] == 'Job')
 
     tests.append({
         'id': 'c5', 'n': 5, 'group': 'names',
         'title': 'אל שדי: Rashi against Ramban',
-        'verdict': 'Undecided on nine cases',
+        'verdict': 'אל שדי ends with the Avot; שדי becomes a poetic name across Tanakh',
         'source': 'רש״י ורמב״ן שמות ו׳, ג׳; רמב״ן בראשית י״ז, א׳',
         'claim': 'Rashi: אל שדי is the name under which promises were made and not yet kept. Ramban: it is the name of hidden miracles, providence that works inside nature.',
         'prediction': 'Rashi: every use should sit beside an unfulfilled promise. Ramban: no use should involve an open break in nature.',
-        'method': 'All nine uses of אל שדי and שדי in the Torah and נביאים ראשונים, with the content words found in each speech and a yes or no for each reading.',
-        'headline': (f"Rashi’s reading fits {nprom5} of 9. Ramban’s fits 9 of 9, but it would be hard for any pasuk to fail it. "
-                     f"The bigger result is where the name is absent: after בלעם it does not occur once in יהושע through מלכים ב׳, in 4,318 pesukim."),
-        'table': {'cols': ['Where', 'Who to whom', 'What the speech holds', 'A promise? (Rashi)', 'Within nature? (Ramban)'], 'rows': rows5, 'he': [0, 1, 2]},
-        'notes': [
-            'The silence in נביאים ראשונים fits שמות ו׳, ג׳ taken plainly: אל שדי is the name of the age of the Avot, and the narrative leaves it behind. ה׳ צבאות, which the Torah never uses, first appears in שמואל א׳ א׳.',
-            'בלעם is the only speaker of the name in the Torah outside the family of the Avot. Every other human use there is a father speaking to a son, and fertility stands beside the name in 5 of the 6 uses in בראשית. The narrator never says it.',
-            'In the rest of Tanakh, אל שדי as a compound occurs once more (יחזקאל י׳, ה׳). שדי alone occurs 48 times across Tanakh, 31 of them in איוב.',
+        'method': 'All 48 sacred uses of אל שדי (7) and שדי alone (41) across all thirty-nine books of Tanakh, classified by promise, vision, affliction, or providence.',
+        'headline': (f"All {nesd5} occurrences of the compound אל שדי sit in בראשית, שמות ו׳, ג׳ and one echo in יחזקאל י׳, ה׳; "
+                     f"all {nprom5} uses tied to an unfulfilled promise occur before שמות ו׳, ג׳ (5 of 7 there, 0 of 41 after it). "
+                     f"After בלעם the name disappears across all 4,318 pesukim of יהושע through מלכים ב׳, then returns 39 times in poetry and prophecy as plain שדי ({njob5} in איוב)."),
+        'tables': [
+            {'title': 'Across all thirty-nine books', 'cols': ['Books', 'אל שדי', 'שדי alone', 'Promise (Rashi)', 'Within nature (Ramban)', 'How it is used'], 'rows': rows5_books, 'he': [0]},
+            {'title': 'Every occurrence outside איוב', 'cols': ['Where', 'Form', 'Who to whom', 'What the line holds', 'A promise? (Rashi)', 'Within nature? (Ramban)'], 'rows': rows5_nonjob, 'he': [0, 1, 2, 3]},
         ],
-        'codes': {'promise': 'beside a promise', 'no promise': 'no promise in the speech'},
+        'notes': [
+            'The Torah and נביאים ראשונים fit שמות ו׳, ג׳ taken plainly: אל שדי is the name of the age of the Avot, and prose history after בלעם leaves it behind (0 occurrences from יהושע through מלכים ב׳, דניאל, עזרא, נחמיה and דברי הימים).',
+            'In the poetic and prophetic books plain שדי flips both halves of Rashi’s rule: there are no covenant promises left in it, and in ישעיהו י״ג, יואל א׳, רות א׳ and איוב it repeatedly names affliction and wordplay on שד (כשד משדי יבוא; המר שדי לי).',
+            'Ramban’s reading fits the human prayers and איוב debates, though even there שדי appears alongside prophetic visions in בלעם and יחזקאל (including the lone post-Torah אל שדי in יחזקאל י׳, ה׳).',
+        ],
+        'codes': LAB5,
         'items': items5,
     })
 
@@ -827,60 +906,94 @@ def make_all_tests(vs, gs, vidx, NT, NL, NK, revs, prophet):
     })
 
     # =========================================================================
-    # CLAIM 8: Two endings: בראשית vs מלכים (Torah and נביאים ראשונים)
+    # CLAIM 8: Two endings: בראשית vs מלכים, and how the late books follow them
     # =========================================================================
     inrev = set()
     named = []
     for r in revs:
-        if r[3] >= NL:
-            continue
         for vi in range(r[3], r[4] + 1):
             inrev.add(vi)
-        if r[2] not in ('אין נמען', 'ביד עבדיו הנביאים'):
+        if r[2] not in ('', 'אין נמען', 'ביד עבדיו הנביאים'):
             named.append(r[3])
 
-    BL8 = [
-        ('בראשית א׳–י״א', 'Gen', 1, 11), ('בראשית י״ב–כ״ה', 'Gen', 12, 25),
-        ('בראשית כ״ו–ל״ו', 'Gen', 26, 36), ('בראשית ל״ז–נ׳', 'Gen', 37, 50),
-        ('שמות', 'Exod', 1, 99), ('ויקרא', 'Lev', 1, 99), ('במדבר', 'Num', 1, 99), ('דברים', 'Deut', 1, 99),
-        ('יהושע', 'Josh', 1, 99), ('שופטים', 'Judg', 1, 99), ('שמואל א׳', '1Sam', 1, 99), ('שמואל ב׳', '2Sam', 1, 99),
-        ('מלכים א׳ א׳–י״א', '1Kgs', 1, 11), ('מלכים א׳ י״ב–כ״ב', '1Kgs', 12, 22),
-        ('מלכים ב׳ א׳–י״ג', '2Kgs', 1, 13), ('מלכים ב׳ י״ד–כ׳', '2Kgs', 14, 20), ('מלכים ב׳ כ״א–כ״ה', '2Kgs', 21, 25),
+    BL8_EARLY = [
+        ('בראשית א׳–י״א', ('Gen',), 1, 11), ('בראשית י״ב–כ״ה', ('Gen',), 12, 25),
+        ('בראשית כ״ו–ל״ו', ('Gen',), 26, 36), ('בראשית ל״ז–נ׳', ('Gen',), 37, 50),
+        ('שמות', ('Exod',), 1, 99), ('ויקרא', ('Lev',), 1, 99), ('במדבר', ('Num',), 1, 99), ('דברים', ('Deut',), 1, 99),
+        ('יהושע', ('Josh',), 1, 99), ('שופטים', ('Judg',), 1, 99), ('שמואל א׳', ('1Sam',), 1, 99), ('שמואל ב׳', ('2Sam',), 1, 99),
+        ('מלכים א׳ א׳–י״א', ('1Kgs',), 1, 11), ('מלכים א׳ י״ב–כ״ב', ('1Kgs',), 12, 22),
+        ('מלכים ב׳ א׳–י״ג', ('2Kgs',), 1, 13), ('מלכים ב׳ י״ד–כ׳', ('2Kgs',), 14, 20), ('מלכים ב׳ כ״א–כ״ה', ('2Kgs',), 21, 25),
     ]
-    rows8 = []
-    Rb8 = {}
-    for name, b, c1, c2 in BL8:
-        vis = {vi for vi in range(NL) if vs[vi]['b'] == b and c1 <= vs[vi]['c'] <= c2}
-        n = len(vis)
-        gg = [g for g in gs if g['vi'] in vis and g['s'] != 'C']
-        nY = sum(1 for g in gg if isY(g) and g['sc'] == 'N')
-        nYs = sum(1 for g in gg if isY(g) and g['sc'] == 'N' and g['r'] == 's')
-        pY = sum(1 for g in gg if isY(g) and g['sc'] in ('A', 'U', 'K'))
-        pE = sum(1 for g in gg if isE(g) and g['sc'] in ('A', 'U', 'K'))
-        ad = sum(1 for vi in vis if vi in inrev)
-        nm = sum(1 for a_ in named if a_ in vis)
-        Rb8[name] = (n, nY, nYs, pY, pE, ad, nm)
-        rows8.append([name, n, f"{100 * nY / n:.1f}", f"{100 * nYs / n:.1f}", f"{pY} : {pE}", f"{100 * ad / n:.1f}", nm])
+    BL8_LATE = [
+        ('ישעיהו', ('Isa',), 1, 99),
+        ('ירמיהו', ('Jer',), 1, 99),
+        ('יחזקאל', ('Ezek',), 1, 99),
+        ('תרי עשר עד צפניה', ('Hos', 'Joel', 'Amos', 'Obad', 'Jonah', 'Mic', 'Nah', 'Hab', 'Zeph'), 1, 99),
+        ('חגי, זכריה, מלאכי', ('Hag', 'Zech', 'Mal'), 1, 99),
+        ('תהלים', ('Ps',), 1, 999),
+        ('משלי', ('Prov',), 1, 99),
+        ('איוב', ('Job',), 1, 99),
+        ('רות', ('Ruth',), 1, 99),
+        ('איכה', ('Lam',), 1, 99),
+        ('שיר השירים, קהלת', ('Song', 'Eccl'), 1, 99),
+        ('אסתר', ('Esth',), 1, 99),
+        ('דניאל א׳–ו׳', ('Dan',), 1, 6),
+        ('דניאל ז׳–י״ב', ('Dan',), 7, 12),
+        ('עזרא', ('Ezra',), 1, 99),
+        ('נחמיה', ('Neh',), 1, 99),
+        ('דברי הימים א׳', ('1Chr',), 1, 99),
+        ('דברי הימים ב׳ א׳–ל״ב', ('2Chr',), 1, 32),
+        ('דברי הימים ב׳ ל״ג–ל״ו', ('2Chr',), 33, 36),
+    ]
+
+    def build_rows8(blocks):
+        rows_ = []
+        rb_ = {}
+        for name, bks, c1, c2 in blocks:
+            vis = {vi for vi in range(len(vs)) if vs[vi]['b'] in bks and c1 <= vs[vi]['c'] <= c2}
+            n = len(vis)
+            gg = [g for g in gs if g['vi'] in vis and g['s'] != 'C']
+            nY = sum(1 for g in gg if isY(g) and g['sc'] == 'N')
+            nYs = sum(1 for g in gg if isY(g) and g['sc'] == 'N' and g['r'] == 's')
+            pY = sum(1 for g in gg if isY(g) and g['sc'] in ('A', 'U', 'K'))
+            pE = sum(1 for g in gg if isE(g) and g['sc'] in ('A', 'U', 'K'))
+            ad = sum(1 for vi in vis if vi in inrev)
+            nm = sum(1 for a_ in named if a_ in vis)
+            rb_[name] = (n, nY, nYs, pY, pE, ad, nm)
+            rows_.append([name, n, f"{100 * nY / n:.1f}", f"{100 * nYs / n:.1f}", f"{pY} : {pE}", f"{100 * ad / n:.1f}", nm])
+        return rows_, rb_
+
+    rows8_early, Rb8 = build_rows8(BL8_EARLY)
+    rows8_late, Rb8L = build_rows8(BL8_LATE)
+    assert sum(r[1] for r in rows8_early) + sum(r[1] for r in rows8_late) == len(vs)
 
     gy, gk = Rb8['בראשית ל״ז–נ׳'], Rb8['מלכים ב׳ כ״א–כ״ה']
     ga, gj = Rb8['בראשית י״ב–כ״ה'], Rb8['בראשית כ״ו–ל״ו']
     ke, k1 = Rb8['מלכים א׳ י״ב–כ״ב'], Rb8['מלכים ב׳ א׳–י״ג']
+    ch_end = Rb8L['דברי הימים ב׳ ל״ג–ל״ו']
+    dan_court = Rb8L['דניאל א׳–ו׳']
+    est_b = Rb8L['אסתר']
+    ezr_b, neh_b = Rb8L['עזרא'], Rb8L['נחמיה']
+    hag_b = Rb8L['חגי, זכריה, מלאכי']
 
     tests.append({
         'id': 'c8', 'n': 8, 'group': 'names',
         'title': 'Two endings: the name recedes in בראשית, the voice in מלכים',
-        'verdict': 'Mostly holds; the voice breaks earlier than I said',
+        'verdict': 'Mostly holds across Tanakh; exile narratives split cleanly along the same two poles',
         'source': 'A reading proposed in this study, not a classical source',
         'claim': 'Before מצרים the name itself fades from the story. Before בבל the name stays and it is the voice that goes.',
-        'prediction': 'In the last block of בראשית the rate of ה׳ should be the lowest in the book. In the last block of מלכים the rate of ה׳ should not fall, and divine address should be at its lowest. Each of the three could fail.',
-        'method': 'Each book of the Torah and נביאים ראשונים, with בראשית and מלכים cut into blocks. Columns: how often the narrator says ה׳ per 100 pesukim; how often ה׳ is the subject of a verb in the narrator’s voice; what human speakers say (ה׳ against אלהים alone); how many pesukim per 100 fall inside a divine address from the התגלויות list; and how many addresses have a named recipient.',
-        'headline': (f"The name in בראשית: holds for what people say, {ga[3]} : {ga[4]} in the אברהם chapters, {gj[3]} : {gj[4]} in the יעקב chapters and {gy[3]} : {gy[4]} from יוסף on. "
-                     f"The narrator drops the name a block earlier, from כ״ו. The name in מלכים: it does not recede at all. In the last five chapters the narrator says ה׳ {100 * gk[1] / gk[0]:.0f} times per 100 pesukim, the highest rate in these eleven books. "
-                     f"The voice in מלכים: it does thin out, but the break is after אליהו (from {100 * ke[5] / ke[0]:.1f} pesukim of address per 100 to {100 * k1[5] / k1[0]:.1f}), not at the end. In the last five chapters no address has a named recipient."),
-        'table': {'cols': ['Block', 'Pesukim', 'Narrator: ה׳ /100', 'ה׳ acting /100', 'People: ה׳ : אלהים', 'Address /100', 'To a named person'], 'rows': rows8, 'he': [0]},
+        'prediction': 'In the last block of בראשית the rate of ה׳ should be the lowest in the book. In the last block of מלכים the rate of ה׳ should not fall, and divine address should be at its lowest. Across the later books, prose set before the return should follow one of these two endings.',
+        'method': 'All thirty-nine books of Tanakh across two tables: the Torah and נביאים ראשונים (with בראשית and מלכים cut into blocks), followed by נביאים אחרונים and כתובים. Columns: narrator ה׳ per 100 pesukim; ה׳ acting as verb subject in narration; human speech (ה׳ against אלהים alone); pesukim inside a divine address per 100; and addresses with a named recipient.',
+        'headline': (f"The name in בראשית: holds for people’s speech ({ga[3]} : {ga[4]} to {gj[3]} : {gj[4]} to {gy[3]} : {gy[4]}), while the narrator drops it from כ״ו. "
+                     f"In מלכים ב׳ כ״א–כ״ה narrator ה׳ rises to {100 * gk[1] / gk[0]:.1f}/100 with zero named addresses, and דברי הימים ב׳ ל״ג–ל״ו reaches {100 * ch_end[1] / ch_end[0]:.1f}/100 with zero addresses. "
+                     f"In the exile narratives of אסתר and דניאל א׳–ו׳ both narrator ה׳ ({est_b[1]}, {dan_court[1]}) and direct address disappear; עזרא ({100 * ezr_b[1] / ezr_b[0]:.1f}/100) and נחמיה ({100 * neh_b[1] / neh_b[0]:.1f}/100) restore the name without named revelations, while חגי, זכריה and מלאכי keep direct prophetic address alive ({100 * hag_b[5] / hag_b[0]:.1f} addr/100, {hag_b[6]} named)."),
+        'tables': [
+            {'title': 'Torah and נביאים ראשונים: from בראשית to מלכים ב׳', 'cols': ['Block', 'Pesukim', 'Narrator: ה׳ /100', 'ה׳ acting /100', 'People: ה׳ : אלהים', 'Address /100', 'To a named person'], 'rows': rows8_early, 'he': [0]},
+            {'title': 'נביאים אחרונים and כתובים: prophecy, foreign courts, return, and דברי הימים', 'cols': ['Books or block', 'Pesukim', 'Narrator: ה׳ /100', 'ה׳ acting /100', 'People: ה׳ : אלהים', 'Address /100', 'To a named person'], 'rows': rows8_late, 'he': [0]},
+        ],
         'notes': [
-            'The two endings differ more sharply than the reading claimed. From בראשית מ׳ on the narrator all but stops naming God, and יוסף and his brothers say אלהים. In the last chapters of מלכים ב׳ the narrator says ה׳ in about every third pasuk and makes Him the stated cause: כי על אף ה׳ היתה, וישלח ה׳ בו. One exile is told with God unnamed, the other as His stated doing.',
-            'What is left of the voice at the end of מלכים is two decrees with no one addressed (מלכים ב׳ כ״א, י׳ and כ״ג, כ״ז). Counted as pesukim they keep the last block from being the lowest, so on the measure I set in advance that prediction fails; it holds only on the stricter count in the last column.',
+            'The two pre-exilic endings repeat across the rest of כתובים: דברי הימים ב׳ ל״ג–ל״ו intensifies מלכים (48.1 narrator uses per 100 pesukim and zero prophetic addresses to kings), whereas דניאל א׳–ו׳ and אסתר echo יוסף in מצרים with zero Hebrew divine names from narrator or speakers.',
+            f"Within מלכים, the thinning of direct revelation starts after אליהו (from {100 * ke[5] / ke[0]:.1f} pesukim of address per 100 to {100 * k1[5] / k1[0]:.1f}); at the end of מלכים only two unaddressed decrees remain (כ״א, י׳ and כ״ג, כ״ז), so the prediction fails on raw address pesukim and holds only on named recipients.",
             'ויקרא and דברים look silent in the address column only because each is nearly one long speech, which the התגלויות list enters once.',
         ],
         'codes': {},

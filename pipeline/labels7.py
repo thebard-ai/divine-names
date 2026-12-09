@@ -1,4 +1,4 @@
-# התגלויות and בריתות past מלכים ב׳ (נביאים אחרונים and כתובים), curated by hand.
+# התגלויות, בריתות ושבועות past מלכים ב׳ (נביאים אחרונים and כתובים), curated by hand.
 #
 # התגלויות: scenes where God appears or speaks to a named person, with what opens the scene and how the person responds.
 # The many plain "ויהי דבר ה׳ אלי" headings of ירמיהו and יחזקאל are not listed one by one; only calls, visions, sign-acts and dialogues.
@@ -84,4 +84,13 @@ BRIT6V = {
     'Ps50:16': ('ותשא בריתי עלי פיך', 'divine'), 'Ne9:32': ('שמר הברית', 'divine'), '2C6:11': ('ברית ה׳ אשר בארון', 'divine'),
     'Ezr10:3': ('ברית עזרא: לאלהינו', 'divine'), '2C15:12': ('ברית אסא: לדרוש את ה׳', 'divine'), '2C23:16': ('ברית יהוידע: להיות לעם לה׳', 'divine'),
     '2C29:10': ('ברית חזקיהו: לה׳', 'divine'), '2C34:31': ('ברית יאשיהו', 'divine'), '2C34:32': ('ברית יאשיהו', 'divine'),
+}
+
+# שבועות: pesukim past מלכים ב׳ where God is the one swearing (verb שבע, lemma 7650).
+# Note: Is45:23 has two שבע verbs: נשבעתי (divine) and תשבע כל לשון (human).
+DIVINE_OATHS6 = {
+    'Is14:24', 'Is45:23', 'Is54:9', 'Is62:8',
+    'Je11:5', 'Je22:5', 'Je32:22', 'Je44:26', 'Je49:13', 'Je51:14',
+    'Ezk16:8', 'Am4:2', 'Am6:8', 'Am8:7', 'Mi7:20',
+    'Ps89:4', 'Ps89:36', 'Ps89:50', 'Ps95:11', 'Ps110:4', 'Ps132:11',
 }

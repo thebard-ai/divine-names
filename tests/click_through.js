@@ -12,6 +12,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   console.log('load ms', Date.now() - t0, '| scope:', await p.$eval('#scope', e => e.innerText));
   console.log('chips:', await p.$$eval('#famchips button', bs => bs.map(b => b.innerText.replace(/\s+/g, ' ')).join(' | ')));
   console.log('voices:', await p.$$eval('#voicechips button', bs => bs.map(b => b.innerText.replace(/\s+/g, ' ')).join(' | ')));
+  await p.evaluate(() => window.WORDS_READY);
+  console.log('wordsReady ms', Date.now() - t0);
   await p.waitForTimeout(400); await p.screenshot({ path: 's5_map.png' });
   const go = async h => { const t = Date.now(); await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(500); return Date.now() - t; };
   for (const h of ['switches', 'voices', 'revelations', 'britot', 'pairs', 'tester', 'claims']) { await go(h); }
@@ -92,7 +94,10 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
     c1Open: !!S.cOpen.c1,
     controlsHeading: !!document.getElementById('claims-controls'),
     c1Tables: document.querySelectorAll('#claim-c1 table').length,
+    c3Tables: document.querySelectorAll('#claim-c3 table').length,
     c4Tables: document.querySelectorAll('#claim-c4 table').length,
+    c5Tables: document.querySelectorAll('#claim-c5 table').length,
+    c8Tables: document.querySelectorAll('#claim-c8 table').length,
     c10Tables: document.querySelectorAll('#claim-c10 table').length,
     shownBefore: document.querySelectorAll('#claim-c1 .occ .row').length,
     hasShowAll: !!document.querySelector('#claim-c1 [data-act="claimall"]')
@@ -103,8 +108,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   console.log('claims:', JSON.stringify(clm));
   if (JSON.stringify(clm.nums) !== JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12,13])) errs.push('Expected claim numbers 1..13, got ' + JSON.stringify(clm.nums));
   if (clm.groups[0] !== 9 || clm.groups[1] !== 4 || !clm.controlsHeading) errs.push('Expected 9 names + 4 controls with controls heading: ' + JSON.stringify(clm));
-  if (clm.counts.c1 !== 1812 || clm.counts.c2 !== 100 || clm.counts.c4 !== 348 || clm.counts.c6 !== 194 || clm.counts.c10 !== 1233 || clm.counts.c11 !== 446) errs.push('Unexpected consolidated claim item counts: ' + JSON.stringify(clm.counts));
-  if (clm.claimFocus !== 'c1' || !clm.c1Open || clm.c1Tables !== 2 || clm.c4Tables !== 2 || clm.c10Tables !== 2) errs.push('Legacy alias or multi-table rendering failed: ' + JSON.stringify(clm));
+  if (clm.counts.c1 !== 1812 || clm.counts.c2 !== 100 || clm.counts.c3 !== 370 || clm.counts.c4 !== 348 || clm.counts.c5 !== 48 || clm.counts.c6 !== 194 || clm.counts.c10 !== 1233 || clm.counts.c11 !== 446) errs.push('Unexpected consolidated claim item counts: ' + JSON.stringify(clm.counts));
+  if (clm.claimFocus !== 'c1' || !clm.c1Open || clm.c1Tables !== 2 || clm.c3Tables !== 2 || clm.c4Tables !== 2 || clm.c5Tables !== 2 || clm.c8Tables !== 2 || clm.c10Tables !== 2) errs.push('Legacy alias or multi-table rendering failed: ' + JSON.stringify(clm));
   if (clm.shownBefore !== 1000 || !clm.hasShowAll || clm.shownAfter !== 1812) errs.push('Show all >1,000 items failed: ' + JSON.stringify(clm));
   // Test BHSA phrase-function syntax across all 39 books (vocative, direct objects, non-adjacent Subj, Ps 121:5, construct isolation)
   await p.evaluate(() => { location.hash = '#revelations'; });
@@ -141,6 +146,21 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   if (!bhsa.ps121_5_b || bhsa.ps121_5_b.r !== 'x') errs.push('Expected Ps 121:5 second ה׳ r=x: ' + JSON.stringify(bhsa.ps121_5_b));
   if (!bhsa.ex4_14 || bhsa.ex4_14.r !== 'g' || bhsa.ex4_14.hd !== '639') errs.push('Expected Ex 4:14 r=g hd=639 (אף): ' + JSON.stringify(bhsa.ex4_14));
   if (!bhsa.job29_2 || bhsa.job29_2.r !== 's' || bhsa.job29_2.vb !== '8104') errs.push('Expected Job 29:2 r=s vb=8104 (שמר): ' + JSON.stringify(bhsa.job29_2));
+  // Test full-Tanakh Oaths (שבע) and split word shards hydration
+  await p.evaluate(() => { location.hash = '#britot?c=lat'; });
+  await p.waitForTimeout(300);
+  const fullData = await p.evaluate(() => ({
+    britTotal: BRIT.length,
+    lateOaths: BRIT.filter(b => b.t === 'o' && b.v >= NL).length,
+    lateOathVerses: new Set(BRIT.filter(b => b.t === 'o' && b.v >= NL).map(b => b.v)).size,
+    lateDivineOathVerses: new Set(BRIT.filter(b => b.t === 'o' && b.v >= NL && b.kd === 'divine').map(b => b.v)).size,
+    oathPanelVisible: Array.from(document.querySelectorAll('.panel h2')).some(h => h.innerText.includes('Oaths')),
+    wordsHydrated: V.every(v => Array.isArray(v.w) && v.w.length === v.nw),
+  }));
+  console.log('fullData:', JSON.stringify(fullData));
+  if (fullData.britTotal !== 469 || fullData.lateOaths !== 63 || fullData.lateOathVerses !== 57 || fullData.lateDivineOathVerses !== 21 || !fullData.oathPanelVisible || !fullData.wordsHydrated) {
+    errs.push('Full-Tanakh oaths or shard hydration failed: ' + JSON.stringify(fullData));
+  }
   console.log('errors:', JSON.stringify(errs));
   await b.close();
   if (errs.length) process.exit(1);

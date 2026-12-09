@@ -24,5 +24,5 @@ The files under `sources/` are copied unchanged from the projects below. They ar
 
 ## What this means for this repository
 
-- `site/data.json` is built from all three sources. Its narrator and speech tags for יהושע to דברי הימים, and its grammatical roles across all 39 books, come from the BHSA, so the non-commercial condition applies to that file as well.
+- `site/data.json` and `site/words-0..3.json.gz` are built from all three sources. Their narrator and speech tags for יהושע to דברי הימים, and their grammatical roles across all 39 books, come from the BHSA, so the non-commercial condition applies to those files as well.
 - The scripts, the hand labels and the page are original to this project. No licence has been chosen for them yet.
