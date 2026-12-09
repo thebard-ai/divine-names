@@ -2,7 +2,7 @@
 """Synoptic pairs: align דברי הימים with שמואל and מלכים pasuk by pasuk by shared vocabulary, then compare the divine names word for word.
 Matching ignores the divine names themselves, so a changed name cannot make or break a match."""
 import os; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PIPE = os.path.join(ROOT, 'pipeline')
-import json, math, collections, difflib, re
+import json, gzip, math, collections, difflib, re
 NAMEL = {'3068', '3069', '430', '410', '136', '433', '7706', '3050', '6635', '426'}
 def tokens(V, G, L, GV, vi):
     """content tokens of a pasuk: lemma numbers, each divine-name group collapsed to one NAME token; (tokens, group index or None per token)"""
@@ -74,7 +74,16 @@ def twins(d):
         sets.append([title, A[0], A[-1], B[0], B[-1], n]); npairs += n
     return {'sets': sets, 'cmp': cmp_, 'pairs': npairs}
 def load():
-    d = json.load(open(os.path.join(ROOT, 'site', 'data.json'))); return d
+    site_dir = os.path.join(ROOT, 'site')
+    d = json.load(open(os.path.join(site_dir, 'data.json'), encoding='utf8'))
+    if d['v'] and isinstance(d['v'][0][4], int):
+        words = []
+        for si in range(4):
+            with gzip.open(os.path.join(site_dir, f'words-{si}.json.gz'), 'rt', encoding='utf8') as fh:
+                words.extend(json.load(fh))
+        for r, w in zip(d['v'], words):
+            r[4] = w
+    return d
 def run(d):
     V = d['v']; G = d['g']; L = d['L']; NK = d['nk']
     S = lambda w: L[w[1]][0].split()[0]

@@ -3,7 +3,7 @@
 usage: build.py verses.json HebrewStrong.xml out_data.json
 """
 import os; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PIPE = os.path.join(ROOT, 'pipeline')
-import sys, json, re, collections
+import sys, json, gzip, re, collections
 import xml.etree.ElementTree as ET
 sys.path.insert(0, PIPE)
 from groups import find_groups, strip, base
@@ -331,9 +331,14 @@ for vi, v in enumerate(vs):
                 label, kind = episode(k)
             assert label, 'no episode for brit at ' + k
             brit.append({'v': vi, 'i': i, 't': 'b', 'vb': best, 'ep': label, 'kd': kind})
-        elif b == '7650' and w['p'].startswith('V') and not late_:
-            brit.append({'v': vi, 'i': i, 't': 'o', 'vb': w['li'], 'ep': '',
-                         'kd': ('divine' if k in L3.DIVINE_OATHS3 else 'human') if nev else ('divine' if (k in DIVINE_OATHS or (is_new(v) and k not in LB.HUMAN_OATHS_NEW)) else 'human')})
+        elif b == '7650' and w['p'].startswith('V'):
+            if late_:
+                kd = 'divine' if (k in L7.DIVINE_OATHS6 and not (k == 'Is45:23' and strip(w['t']) == 'תשבע')) else 'human'
+            elif nev:
+                kd = 'divine' if k in L3.DIVINE_OATHS3 else 'human'
+            else:
+                kd = 'divine' if (k in DIVINE_OATHS or (is_new(v) and k not in LB.HUMAN_OATHS_NEW)) else 'human'
+            brit.append({'v': vi, 'i': i, 't': 'o', 'vb': w['li'], 'ep': '', 'kd': kd})
 
 # ---------- parshiyot
 par = [[name, vidx[f'{b}{c}:{v}']] for name, b, c, v in LB.PARSHIYOT]
@@ -421,10 +426,11 @@ for g in gs:
     _nw += 1; _cov.append((g['vi'], g['vi']))
     rev.append([f'w{_nw:03d}', ALL_LANES.index(lane_), L6.PROPHET.get(v_['b'], ''), g['vi'], g['vi'], 'ויהי דבר', None, None, 'נוסף לפי כלל: כותרת דבר ה׳'])
 print('word-event headings added by rule:', _nw)
-# ---------- output
+# ---------- output + synoptic pairs + split gzipped word shards
+full_v = [[BIDX[v['b']], v['c'], v['v'], v['end'],
+           [[w['t'], w['li'], w['j']] if w['j'] else [w['t'], w['li']] for w in v['w']]] for v in vs]
 out = {
-    'v': [[BIDX[v['b']], v['c'], v['v'], v['end'],
-           [[w['t'], w['li'], w['j']] if w['j'] else [w['t'], w['li']] for w in v['w']]] for v in vs],
+    'v': full_v,
     'L': lemmas,
     'g': [[g['vi'], g['i'], g['n'], g['cat'], g['s'], g['k'], g['nt'], g['sc'], g['sw'], g['r'], g['vb'], g['hd'], g['f'], g.get('q', 0), g['sl'], g['au']] for g in gs],
     'par': par,
@@ -433,7 +439,28 @@ out = {
     'rev': rev, 'lanes': ALL_LANES, 'nlt': len(LB.LANES), 'nlt2': len(LB.LANES) + len(L3.LANES3), 'know': know, 'gknow': gknow,
     'ky': KY, 'pilot': PILOT, 'tests': tests, 'nt': NT, 'nl': NL, 'nk': NK, 'bk': list(BK),
 }
-json.dump(out, open(sys.argv[3], 'w'), ensure_ascii=False, separators=(',', ':'))
+
+import synoptic
+_pairs, _blocks, _cmp = synoptic.run(out)
+out['syn'] = {'pairs': _pairs, 'blocks': _blocks, 'cmp': _cmp}
+out['tw'] = synoptic.twins(out)
+
+all_words = [r[4] for r in full_v]
+out['v0'] = all_words[:5]  # opening parshia (בראשית א׳, א׳-ה׳) for instant initial Reader paint
+out['v'] = [[r[0], r[1], r[2], r[3], len(r[4])] for r in full_v]
+out_path = os.path.abspath(sys.argv[3])
+out_dir = os.path.dirname(out_path)
+with open(out_path, 'w', encoding='utf8') as fh:
+    json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
+shard_bounds = ((0, NT), (NT, NL), (NL, NK), (NK, len(all_words)))
+shard_sizes = []
+for si, (lo, hi) in enumerate(shard_bounds):
+    raw_s = json.dumps(all_words[lo:hi], ensure_ascii=False, separators=(',', ':')).encode('utf8')
+    gz_s = gzip.compress(raw_s, compresslevel=9, mtime=0)
+    sp = os.path.join(out_dir, f'words-{si}.json.gz')
+    with open(sp, 'wb') as fh:
+        fh.write(gz_s)
+    shard_sizes.append(len(gz_s))
 
 # ---------- report
 print('groups', len(gs))
@@ -442,19 +469,6 @@ print('status', dict(collections.Counter(g['s'] for g in gs)))
 print('speaker class', dict(collections.Counter(g['sc'] for g in gs)))
 print('roles', dict(collections.Counter(g['r'] for g in gs)))
 print('forms', dict(collections.Counter(g['f'] for g in gs)))
-vc = collections.Counter((g['cat'].split('_')[0], lemmas[g['vb']][1]) for g in gs if g['vb'] >= 0)
-
-hc = collections.Counter((g['cat'].split('_')[0], lemmas[g['hd']][1]) for g in gs if g['r'] == 'g')
-
 print('brit rows', len(brit))
-import os
-print('bytes', os.path.getsize(sys.argv[3]))
-
-# ---------- synoptic pairs: דברי הימים beside שמואל and מלכים (computed from the finished data)
-import synoptic
-_d = json.load(open(sys.argv[3], encoding='utf8'))
-_pairs, _blocks, _cmp = synoptic.run(_d)
-_d['syn'] = {'pairs': _pairs, 'blocks': _blocks, 'cmp': _cmp}
-_d['tw'] = synoptic.twins(_d)
-json.dump(_d, open(sys.argv[3], 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+print('bytes', os.path.getsize(out_path), 'word shards gz', shard_sizes, 'total', os.path.getsize(out_path) + sum(shard_sizes))
 print('synoptic: pesukim', len(_pairs), 'passages', len(_blocks), 'name comparisons', len(_cmp))

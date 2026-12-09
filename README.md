@@ -35,14 +35,14 @@ Each name carries: whether it stands in a fixed formula (כה אמר ה׳, נא�
 
 ## Run it
 
-View the explorer locally (no build needed, `site/data.json` is committed):
+View the explorer locally (no build needed, `site/data.json` and `site/words-0..3.json.gz` are committed):
 
 ```sh
 cd site && python3 -m http.server 8765
 # open http://localhost:8765
 ```
 
-Rebuild `site/data.json` from the source texts. This needs Python 3.9 or later and no packages. It takes under a minute, and it reproduces the committed file byte for byte.
+Rebuild `site/data.json` and the four gzipped word shards from the source texts. This needs Python 3.9 or later and no packages. It takes under a minute, and reproduces every committed data file byte for byte.
 
 ```sh
 ./build.sh
@@ -52,8 +52,8 @@ Rebuild `site/data.json` from the source texts. This needs Python 3.9 or later a
 
 | Path | What it holds |
 |---|---|
-| `site/` | The explorer: one HTML page and its data file |
-| `pipeline/` | Scripts that turn the source texts into `site/data.json` |
+| `site/` | The explorer: one HTML page, its metadata file, and four gzipped word shards |
+| `pipeline/` | Scripts that turn the source texts into `site/data.json` and `site/words-0..3.json.gz` |
 | `pipeline/labels*.py` | The hand work (see below) |
 | `pipeline/coding/` | The hand codings behind the claims, with the shuffled lists they were coded from, and the tools used for the hand reading of נביאים אחרונים (`read_list.py`, `add_hand.py`) |
 | `explore/` | One-off analysis scripts kept for the record |
@@ -67,7 +67,7 @@ Rebuild `site/data.json` from the source texts. This needs Python 3.9 or later a
 3. `bhsa.py` and `align.py` load the ETCBC database across all thirty-nine books, supplying phrase-level syntax roles (subject, direct object, predicate verb) in every book and narrator-versus-speech clause tags from יהושע on.
 4. `speak3.py` works out the speaker, using the hand-labelled speech introductions. In poetry the speaker is set by rule (`labels5.py`): a psalm belongs to the name in its heading.
 5. Formulas are found by rule in every book (`slots.py`). In נביאים אחרונים a rule makes the first pass at the voice (`speak6.py`), and then every name outside the formulas and outside narration was read by hand: 1,342 names, of which the reading changed 351 (`labels6.HAND`). A second reader, blind to those labels, then read a random 150 names with full context and agreed on 136 (91%).
-6. `build.py` assembles everything, runs the claims (`build_tests.py`) and the synoptic comparison (`synoptic.py`), and writes `site/data.json`.
+6. `build.py` assembles everything, runs the claims (`build_tests.py`) and the synoptic comparison (`synoptic.py`), and writes `site/data.json` plus `site/words-0..3.json.gz`.
 
 ## Where the hand work lives
 
@@ -80,7 +80,7 @@ These files are readings of the text, not computed results. They are the part mo
 | `labels3.py` | יהושע to מלכים ב׳: 466 speech introductions, קודש/חול rulings, התגלויות, ברית and oath rows |
 | `labels4.py` | דברי הימים: 106 speech introductions and קודש/חול rulings |
 | `labels6.py` | נביאים אחרונים: the audience of each oracle (about 70 ranges), קודש/חול rulings, and the hand reading of all fifteen books (the 351 names where the reading differs from the rule) |
-| `labels7.py` | התגלויות (46 scenes; `build.py` adds 88 word-event headings by rule) and ברית episodes (136 occurrences, read pasuk by pasuk) for נביאים אחרונים and כתובים |
+| `labels7.py` | התגלויות (46 scenes; `build.py` adds 88 word-event headings by rule), ברית episodes (136 occurrences, read pasuk by pasuk), and divine vs human oaths (63 oath verbs across 57 pesukim) for נביאים אחרונים and כתובים |
 | `coding/t1r_codes.py`, `coding/t13r_codes.py` | Claims 1 and 10 (אני / אנכי) in נביאים אחרונים and כתובים: 857 divine acts and 714 pronouns, coded with the name or pronoun blanked |
 | `outsider_addressee.py` | To whom each outsider is speaking when they name God (348 names) |
 | `know_ledger.py` | Every וידעו כי אני ה׳ (91): who is to know, and through what |
@@ -97,7 +97,7 @@ Rulings on קודש and חול cite their source in a Hebrew note (for example �
 - Chapter, verse and פ/ס breaks follow the Leningrad Codex as published by the Open Scriptures Hebrew Bible. The פ/ס breaks differ in a few places from the Rambam's list.
 - In נביאים אחרונים the split between a prophet speaking in God's name and in his own voice was read from a few words of context around each name. The blind check suggests about one name in ten marked as the prophet's own voice is arguable as God's "I".
 - Past מלכים ב׳, התגלויות lists 46 scenes chosen by hand and 88 "ויהי דבר ה׳ אל…" headings added by rule. The hand codings for Claims 1, 2 and 10 in נביאים אחרונים and כתובים were done by one reader. A blind second reader coded a random 150 of the 857 acts (`coding/t1r_blind.py`, `coding/t1r_blind_codes.py`) and agreed on 134 (89%, kappa 0.86); the pronouns and the וה׳ cases have not been checked by a second reader.
-- In "Claims tested", Claims 3, 5 and 8 (and Control 12, Chazal's Torah chronology) run on תורה and נביאים ראשונים (eleven books), Claim 7 runs on נביאים אחרונים, and oaths and the hand-picked ידע ledger in "בריתות and ידיעה" likewise stop at מלכים ב׳; the remaining eight tests cover all thirty-nine books of Tanakh directly.
+- In "Claims tested", eight of the nine divine-name claims (Claims 1 to 6, 8 and 9) and two controls (Controls 10 and 11), as well as בריתות and oaths (שבע) in "בריתות and ידיעה", cover all thirty-nine books of Tanakh directly; Claim 7 tests prophetic speech inside נביאים אחרונים, Control 12 checks Chazal's Torah chronology, Control 13 checks midrashic echoes across Tanakh, and the hand-picked ידע ledger stops at מלכים ב׳ (paired with the 39-book וידעו כי אני ה׳ ledger).
 - תהלים has no פ/ס breaks in this edition, so each psalm is one unit.
 - Titles used as metaphors in תהלים (צור, מגן, רועה, מלך) are not counted as names.
 - איוב and his companions are classed as outsiders, and רות with Israel. Both are judgment calls; see the notes in `labels5.py`.
@@ -116,4 +116,4 @@ node tests/click_through.js      # prints "errors: []" when every view renders
 
 The source texts belong to their publishers and keep their own licences. See [SOURCES.md](SOURCES.md).
 
-Because the narrator and speech tags and the clause syntax roles come from the ETCBC database (CC BY-NC 4.0), `site/data.json` may not be used commercially.
+Because the narrator and speech tags and the clause syntax roles come from the ETCBC database (CC BY-NC 4.0), `site/data.json` and `site/words-0..3.json.gz` may not be used commercially.
