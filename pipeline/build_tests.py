@@ -11,7 +11,7 @@ for _p in (PIPE, CODING):
 
 from groups import base
 import outsider_addressee as OA
-import t1r_codes, t13r_codes
+import t1r_codes, t13r_codes, c2_blind_codes, t13r_blind_codes
 
 T1_V1 = json.load(open(os.path.join(PIPE, 't1_keys.json'), encoding='utf8'))
 T1_W = json.load(open(os.path.join(PIPE, 't1w_keys.json'), encoding='utf8'))
@@ -25,6 +25,14 @@ T13_W = json.load(open(os.path.join(PIPE, 't13w_keys.json'), encoding='utf8'))
 T13_R_ROWS = json.load(open(os.path.join(CODING, 't13r_rows.json'), encoding='utf8'))
 T13_R_CODES = ''.join(t13r_codes.CODES.split())
 assert len(T13_R_ROWS) == len(T13_R_CODES) == 714, (len(T13_R_ROWS), len(T13_R_CODES))
+
+C2_BLIND_SAMPLE = json.load(open(os.path.join(CODING, 'c2_blind_sample.json'), encoding='utf8'))
+C2_BLIND_CODES = ''.join(c2_blind_codes.CODES.split())
+assert len(C2_BLIND_SAMPLE) == len(C2_BLIND_CODES) == 100, (len(C2_BLIND_SAMPLE), len(C2_BLIND_CODES))
+
+T13R_BLIND_SAMPLE = json.load(open(os.path.join(CODING, 't13r_blind_sample.json'), encoding='utf8'))
+T13R_BLIND_CODES = ''.join(t13r_blind_codes.CODES.split())
+assert len(T13R_BLIND_SAMPLE) == len(T13R_BLIND_CODES) == 150, (len(T13R_BLIND_SAMPLE), len(T13R_BLIND_CODES))
 
 YF = ('YHVH', 'YHVH_ELOHIM', 'YHVH_ELOHEI', 'YHVH_TZEVAOT', 'ADONAI_YHVH')
 BKL11 = {'Gen': 'G', 'Exod': 'E', 'Lev': 'L', 'Num': 'N', 'Deut': 'D',
@@ -85,6 +93,16 @@ def fisher_two_sided(a, b, c, d_):
     p = lambda x: math.comb(r1, x) * math.comb(n - r1, c1 - x) / math.comb(n, c1)
     p0 = p(a)
     return sum(p(x) for x in range(max(0, c1 - (n - r1)), min(r1, c1) + 1) if p(x) <= p0 * (1 + 1e-9))
+
+
+def cohen_kappa(xs, ys):
+    n = len(xs)
+    assert n == len(ys) and n > 0
+    agree = sum(1 for x, y in zip(xs, ys) if x == y)
+    po = agree / n
+    cx, cy = collections.Counter(xs), collections.Counter(ys)
+    pe = sum((cx[c] / n) * (cy[c] / n) for c in set(cx) | set(cy))
+    return agree, n, (po - pe) / (1 - pe) if pe < 1 else 1.0
 
 
 # Hand tables for specific claims
@@ -357,6 +375,7 @@ def make_all_tests(vs, gs, vidx, NT, NL, NK, revs, prophet):
     # =========================================================================
     LAB2 = {'H': 'helps', 'D': 'strikes', 'S': 'speaks', 'J': 'judges or repays', 'N': 'a state, or neither'}
     items2 = []
+    c2_map = {}
     c2_by = collections.defaultdict(collections.Counter)
     q2 = 0
     for gi, g in enumerate(gs):
@@ -376,10 +395,15 @@ def make_all_tests(vs, gs, vidx, NT, NL, NK, revs, prophet):
             assert ref == f"{v['b']}{v['c']}:{v['v']}", (ref, v['b'], v['c'], v['v'])
             q2 += 1
             nt = T2_LATE_NOTES.get(ref, '')
+        c2_map[f"{v['b']}{v['c']}:{v['v']}#{g['i']}"] = cd
         items2.append({'g': gi, 'code': cd, 'note': nt})
         c2_by[part_of(g['vi'])][cd] += 1
         c2_by['כל התנ״ך'][cd] += 1
     assert q2 == len(T2_LATE) and len(items2) == 100, (q2, len(items2))
+
+    ag2, n2, kap2 = cohen_kappa([c2_map[k] for k in C2_BLIND_SAMPLE], list(C2_BLIND_CODES))
+    assert ag2 == 91, (ag2, n2, kap2)
+    c2_r2_cnt = collections.Counter(C2_BLIND_CODES)
 
     ALL2 = c2_by['כל התנ״ך']
     rows2 = [[LAB2[k_], ALL2[k_], c2_by['תורה'][k_], c2_by['נביאים ראשונים'][k_], c2_by['נביאים אחרונים'][k_], c2_by['כתובים'][k_]]
@@ -406,6 +430,8 @@ def make_all_tests(vs, gs, vidx, NT, NL, NK, revs, prophet):
              f"{pct(c2_by['נביאים אחרונים']['D'], n_c(c2_by['נביאים אחרונים']))} and {pct(c2_by['כתובים']['D'], n_c(c2_by['כתובים']))}."),
             ('What the cases share is syntax: the vav pairs ה׳ with a prior actor or situation. In narrative, a person acts and ה׳ answers (משה stretches out his staff, וה׳ נתן קולות; לוט parts, וה׳ אמר אל אברם); '
              'in נביאים ראשונים the commonest sequel is עמו; in תהלים the vav marks the turn from trouble to rescue (זה עני קרא וה׳ שמע, דחה דחיתני לנפל וה׳ עזרני, כי אבי ואמי עזבוני וה׳ יאספני). That reading is mine, not Rashi’s.'),
+            (f"As a check, a second reader coded all {n2} occurrences in shuffled order with the target name shown as ו▢, other divine names as ◇, and no book or reference. "
+             f"We agreed on {ag2} ({pct(ag2, n2)}; kappa {kap2:.2f}). By the second reader’s codes {c2_r2_cnt['D']} strike, {c2_r2_cnt['J']} judge or repay, {c2_r2_cnt['H']} help, {c2_r2_cnt['S']} speak and {c2_r2_cnt['N']} are a state or neither, leaving the strike and judgment counts ({c2_r2_cnt['D']} and {c2_r2_cnt['J']}) unchanged."),
         ],
         'codes': LAB2,
         'items': items2,
@@ -1131,6 +1157,11 @@ def make_all_tests(vs, gs, vidx, NT, NL, NK, revs, prophet):
     late_memoir = dir_cnt10[('נביאים אחרונים', 'M')] + dir_cnt10[('כתובים', 'M')]
     late_self = dir_cnt10[('נביאים אחרונים', 'S')] + dir_cnt10[('כתובים', 'S')]
     late_peer = dir_cnt10[('נביאים אחרונים', 'P')] + dir_cnt10[('כתובים', 'P')]
+    ag10, n10, kap10 = cohen_kappa(
+        [t13r_map[k] for k in T13R_BLIND_SAMPLE],
+        list(T13R_BLIND_CODES),
+    )
+    assert ag10 == 141 and n10 == 150, (ag10, n10, kap10)
 
     tests.append({
         'id': 'c10', 'n': 10, 'group': 'controls',
@@ -1157,6 +1188,8 @@ def make_all_tests(vs, gs, vidx, NT, NL, NK, revs, prophet):
             (f"In נביאים אחרונים and כתובים, a man telling his own story (יחזקאל, דניאל, עזרא, נחמיה) says אני every time ({late_memoir['אנכי']} of {sum(late_memoir.values())}), "
              f"and a speaker talking to himself, as קהלת does, says אנכי in {late_self['אנכי']} of {sum(late_self.values())}. "
              f"אנכי survives there in dialogue between peers ({late_peer['אנכי']} of {sum(late_peer.values())}, most of them in איוב)."),
+            (f"As a check, a second reader coded a stratified random sample of {n10} of the 714 occurrences in נביאים אחרונים and כתובים in shuffled order with the pronoun shown as ▢ and no book or reference. "
+             f"We agreed on {ag10} ({pct(ag10, n10)}; kappa {kap10:.2f})."),
         ],
         'codes': LAB10,
         'items': items10,

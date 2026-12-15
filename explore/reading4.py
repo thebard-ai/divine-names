@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Reading 4, tested: at the end of בראשית the name recedes; at the end of מלכים the name stays and the voice goes."""
 import os; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PIPE = os.path.join(ROOT, 'pipeline')
-import json, collections, re
+import sys, json, collections, re
+sys.path.insert(0, PIPE); import synoptic
 def run():
-    d = json.load(open(os.path.join(ROOT, 'site', 'data.json'))); V = d['v']; G = d['g']; L = d['L']; NT = d['nt']; REV = d['rev']
+    d = synoptic.load(); V = d['v']; G = d['g']; L = d['L']; NT = d['nt']; REV = d['rev']
     YF = ('YHVH', 'YHVH_ELOHIM', 'YHVH_ELOHEI', 'YHVH_TZEVAOT')
     isY = lambda g: g[4] != 'C' and g[3] in YF
     isE = lambda g: g[4] != 'C' and g[3] == 'ELOHIM' and g[12] not in ('c', 'x')

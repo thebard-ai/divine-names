@@ -1,13 +1,14 @@
 import os; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PIPE = os.path.join(ROOT, 'pipeline')
 import json, re, sys, collections
-d=json.load(open(os.path.join(ROOT, 'site', 'data.json'))); V,G,L=d['v'],d['g'],d['L']
+sys.path.insert(0, PIPE); import synoptic
+d=synoptic.load(); V,G,L=d['v'],d['g'],d['L']
 st=lambda s: re.sub('[֑-ׇ]','',s)
 B='GELND'
 which=sys.argv[1]
 rows=collections.OrderedDict()
 n=0
 for g in G:
-    vi,i,nn,cat,s,k,nt,sc,sw,r,vb,hd,f,q=g
+    vi,i,nn,cat,s,k,nt,sc,sw,r,vb,hd,f,q,*_=g
     if not q: continue
     v=V[vi]; W=v[4]
     last=st(W[i+nn-1][0]); prev=st(W[i-1][0]) if i>0 else ''
