@@ -4,7 +4,8 @@ and outside אני ה׳ (which is God's "I" by definition), with the rule's tag 
 usage: read_list.py Isa 1 12      (book, first chapter, last chapter)"""
 import os; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PIPE = os.path.join(ROOT, 'pipeline')
 import json, re, sys
-d = json.load(open(os.path.join(ROOT, 'site', 'data.json'))); V = d['v']; G = d['g']; BK = d['bk']
+sys.path.insert(0, PIPE); import synoptic
+d = synoptic.load(); V = d['v']; G = d['g']; BK = d['bk']
 st = lambda s: re.sub('[֑-ׇ]', '', s).replace('־', '')
 b, c1, c2 = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); out = []; n = 0
 for g in G:

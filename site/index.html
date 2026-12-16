@@ -135,7 +135,7 @@ mark.nm.sel{outline:2px solid var(--ink);outline-offset:1px}
 /* reader */
 .rhead{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:9px 14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;z-index:2}
 .rhead .ttl{font:500 16px/1.2 var(--heb);direction:rtl;flex:1;text-align:right;min-width:120px}
-.rjump{width:126px !important;padding:3px 8px !important;font-size:12.5px}
+.rjump{width:152px !important;padding:3px 8px !important;font-size:12.5px}
 .rjump.bad{border-color:#c7332f;outline-color:#c7332f}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:3px 9px;cursor:pointer;font-size:12.5px}
 .btn:hover{border-color:var(--ink-2)}
@@ -228,6 +228,17 @@ tr.jump:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 details summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8px}
 .hint{font-size:12px;color:var(--ink-2)}
 @media (prefers-reduced-motion:no-preference){.col{transition:background-color .12s}}
+.startgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:8px}
+.startcard{display:block;border:1px solid var(--line);border-radius:8px;padding:9px 11px;text-decoration:none;color:inherit;background:var(--bg)}
+.startcard:hover{border-color:var(--accent)}
+.startcard b{display:block;font-size:13.5px;margin-bottom:2px;color:var(--accent)}
+.startcard span{display:block;font-size:12px;color:var(--ink-2);line-height:1.4}
+.rsearch{border-bottom:1px solid var(--line);background:var(--bg);padding:8px 14px;max-height:220px;overflow:auto;font-size:12.5px}
+.rsrow{display:grid;grid-template-columns:74px 1fr;gap:8px;padding:4px 6px;border-top:1px solid var(--line);cursor:pointer;align-items:baseline;border-radius:4px}
+.rsrow:first-of-type{border-top:0}
+.rsrow:hover,.rsrow.on{background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.rsrow .rf{font:13.5px/1.3 var(--heb);direction:rtl;text-align:right;color:var(--ink-2)}
+.rsrow .he{font-size:16px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -237,6 +248,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8
     <span class="scope" id="scope">Loading the text…</span>
     <span class="sp"></span>
     <span class="scope" id="ovbar"></span>
+    <button class="link" data-act="startshow" id="startbtn">Start here</button>
     <button class="link" data-act="copylink" id="copylink">Copy link</button>
     <button class="link" id="methodbtn" aria-expanded="false" aria-controls="method">How this was tagged</button>
     <input type="file" id="ovfile" accept=".json,application/json" hidden>
@@ -246,7 +258,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8
     <ul>
       <li><b>Text and name detection:</b> Leningrad Codex as published by the Open Scriptures Hebrew Bible project, with a lemma on every word. Names are found by lemma, so every occurrence is counted. Chapter and verse numbers follow that edition, and so do the פ/ס breaks, which differ in a few places from the Rambam's list.</li>
       <li><b>Speaker of each occurrence:</b> my own reading of each pasuk. The label is the outermost speaker, so a name inside a quotation belongs to whoever is quoting. Click any name in the text to change its label. From שמות כ״א to the end of the Torah, labels were first set by block (a whole divine speech, or Moshe’s speeches in דברים) and then every one was read pasuk by pasuk.</li>
-      <li><b>יהושע to מלכים ב׳:</b> whether a name stands in narration or inside speech comes from the ETCBC Hebrew database (BHSA, Vrije Universiteit Amsterdam, CC BY-NC 4.0), which tags every clause. Who is speaking is my reading of each of the 466 speech introductions. As a check, the same database agrees with my hand labels on 1,596 of 1,603 names in בראשית through במדבר. A prophet quoting God directly is labelled, for example, נתן בשם ה׳; the formula כה אמר ה׳ itself is the prophet’s own voice. ה׳ צבאות is counted as its own name. קודש / חול in the stories of מיכה, the war at גבעה and נבות follow שבועות ל״ה ע״ב, quoted in each note. The התגלויות list for these books has 68 entries, chosen by the same rule as in the Torah. The ברית ledger there groups every ברית by episode; each ארון ברית is filed under one entry, and the knower list is hand-picked as in the Torah. <b>דברי הימים</b> was added by the same method: 106 speech introductions read by hand, and a first pass on קודש / חול. Past מלכים ב׳ the התגלויות view lists 46 scenes chosen by hand (calls, visions, sign-acts, dialogues) and, added by rule, the 88 headings “ויהי דבר ה׳ אל…” that fall outside them. Every ברית there was read pasuk by pasuk; a covenant renewed with ה׳ counts as a covenant with Him, as at יהושע כ״ד and מלכים ב׳ כ״ג. In “בחינות side by side”, דברי הימים is set beside שמואל and מלכים: pesukim are paired by shared vocabulary (names ignored), and the names are then compared word for word. The hand codings behind Claims 1, 2 and 10 (אני / אנכי) were repeated for נביאים אחרונים and כתובים with the name or pronoun blanked (857 acts, 49 places, 714 pronouns). A second reader, blind to my codes, to the book and to every divine name in the pasuk, coded a random 150 of the acts and agreed on 134 (89%); the pronouns and the 49 places have had no second reader. In דברים the outermost speaker is Moshe. Where he quotes God directly, as in the דברות, the label reads משה בשם ה׳, and those count when the tool lists how God names Himself.</li>
+      <li><b>יהושע to מלכים ב׳:</b> whether a name stands in narration or inside speech comes from the ETCBC Hebrew database (BHSA, Vrije Universiteit Amsterdam, CC BY-NC 4.0), which tags every clause. Who is speaking is my reading of each of the 466 speech introductions. As a check, the same database agrees with my hand labels on 1,596 of 1,603 names in בראשית through במדבר. A prophet quoting God directly is labelled, for example, נתן בשם ה׳; the formula כה אמר ה׳ itself is the prophet’s own voice. ה׳ צבאות is counted as its own name. קודש / חול in the stories of מיכה, the war at גבעה and נבות follow שבועות ל״ה ע״ב, quoted in each note. The התגלויות list for these books has 68 entries, chosen by the same rule as in the Torah. The ברית ledger there groups every ברית by episode; each ארון ברית is filed under one entry, and the knower list is hand-picked as in the Torah. <b>דברי הימים</b> was added by the same method: 106 speech introductions read by hand, and a first pass on קודש / חול. Past מלכים ב׳ the התגלויות view lists 46 scenes chosen by hand (calls, visions, sign-acts, dialogues) and, added by rule, the 88 headings “ויהי דבר ה׳ אל…” that fall outside them. Every ברית there was read pasuk by pasuk; a covenant renewed with ה׳ counts as a covenant with Him, as at יהושע כ״ד and מלכים ב׳ כ״ג. In “בחינות side by side”, דברי הימים is set beside שמואל and מלכים: pesukim are paired by shared vocabulary (names ignored), and the names are then compared word for word. The hand codings behind Claims 1, 2 and 10 (אני / אנכי) were repeated for נביאים אחרונים and כתובים with the name or pronoun blanked (857 acts, 49 places, 714 pronouns). A second reader, blind to my codes, to the book and to every divine name in the pasuk, coded a random 150 of the acts and agreed on 134 (89%, kappa 0.86); blind second readings on all 100 places of וה׳ across Tanakh and a random 150 of the 714 later pronouns agreed on 91 (91%, kappa 0.88) and 141 (94%, kappa 0.91). In דברים the outermost speaker is Moshe. Where he quotes God directly, as in the דברות, the label reads משה בשם ה׳, and those count when the tool lists how God names Himself.</li>
       <li><b>כתובים:</b> in the narrative books (רות, דניאל, עזרא, נחמיה, the frame of איוב) speakers were read one speech introduction at a time, as in the Prophets. The first-person memoirs of עזרא, נחמיה and דניאל count as narration; their prayers count as speech. In poetry each unit has one voice, set by rule: a psalm belongs to the name in its heading (דוד, אסף, בני קרח) or to “המשורר” when it has none, and God’s words quoted inside a psalm stay with the psalmist. איוב and his companions are classed as outsiders; בבא בתרא ט״ו ע״ב records other views. רות is classed with Israel from her first words. Titles used as metaphors in תהלים (צור, מגן, רועה, מלך) are not counted as names. The Aramaic אלהא of דניאל and עזרא is its own family.</li>
       <li><b>נביאים אחרונים:</b> every name outside the speech formulas and outside narration was read by hand, 1,342 in all. “Prophet, in God’s name” means God is the speaker of the sentence, also where He names Himself in the third person and where He quotes someone. The prophet’s own voice covers his prayers, exhortations and reports. First-person vision and sign reports count as narration. Speakers in the story chapters (חזקיהו, רבשקה, צדקיהו, the people) are named. A rule made the first pass and my reading changed 351 of its tags (26%): the rule could not see God’s “I” where nothing marks it, and it carried an oracle too far past כה אמר ה׳. I read each name with a few words of context and my knowledge of the passage. As a check, a second reader who did not see my labels read a random 150 names with the full pasuk and its neighbours: we agreed on 136 (91%). Eleven of the 14 differences ran one way: a pasuk in the third person, standing between pesukim of God’s “I”, which I gave to the prophet and the second reader gave to God. Those cases are corrected. I then went back over every name the rule had given to God and I had given to the prophet (121) and moved 11 more, and 6 found by a search for the same pattern. Hymns (רנו שמים), closing lines (כי ה׳ דבר) and pesukim that say “us” stay with the prophet. Some names marked as the prophet’s own voice remain arguable as God’s “I”. Click any name to change it. The audience of each oracle (Israel, a nation, or God in prayer) was marked by hand as ranges.</li>
       <li><b>Formulas:</b> כה אמר ה׳, נאם ה׳, דבר ה׳, אמר ה׳ at the end of a line, אני ה׳ and וידעו כי אני ה׳ are found by rule in every book. The Formulas switch leaves them out or isolates them.</li>
@@ -315,7 +327,7 @@ const KEY='divine-names-explorer-v1';
 let SYN=null,TW=null;let NLT2=99;let NT=0,NK=0,NL=0,NLT=8,GC=[],GT=[],PART=[];
 let V=[],L=[],G=[],PAR=[],PAIRS=[],BRIT=[],REV=[],LANES=[],KNOW=[],GKNOW=[],TESTS=[],VIDX={},LBY={},GV=[],WG=[];
 const CLAIM_ALIAS={t1:'c1',t27:'c1',t2:'c2',t29:'c2',t3:'c3',t22:'c4',t26:'c4',t5:'c5',t20:'c6',t24:'c6',t23:'c7',t21:'c8',t25:'c9',t13:'c10',t8:'c11',t28:'c11',t18:'c12',t19:'c13'};
-const S={slot:'all',twin:0,synCell:null,synF:'ye',phrase:'727',corpus:'all',cOpen:{},cFilter:{},cAll:{},view:'map',unit:'ps',revFilter:'all',fams:new Set(FAMS),voices:new Set(VOICES),focus:0,sel:null,word:null,taam:false,nikud:true,measure:'count',overlay:null,
+const S={slot:'all',twin:0,synCell:null,synF:'ye',phrase:'727',corpus:'all',cOpen:{},cFilter:{},cAll:{},view:'map',unit:'ps',revFilter:'all',fams:new Set(FAMS),voices:new Set(VOICES),focus:0,sel:null,word:null,taam:false,nikud:true,measure:'count',overlay:null,search:null,
   sw:{scope:'pasuk',voice:'any',merge:true},vtab:'speakers',vopen:new Set(),occ:null,verbFilter:'all',pair:'creation',pairEdit:false,
   tag:{name:'ברית',lem:[1285],terms:'',ranges:'',gran:'unit',expect:'Yall'},tagErr:''};
 let store={ov:{},tags:[],pairs:{}};
@@ -581,7 +593,17 @@ function viewMap(){
   const tipOf=c=>lab(c)+' · '+(FAMS.filter(f=>c.n[f]).map(f=>FAM_HE[f]+' '+c.n[f]).join(' · ')||'no names in this view')+(m==='rate'?' · '+val(c).toFixed(1)+' per 100 words':'');
   const uname={ch:'chapter',ps:'parshia (פתוחה / סתומה)',par:'parasha'}[S.unit];
   const band=PAR.map((p,i)=>{const n=cols.filter(c=>c.par===i).length;return n?'<span class="'+(i&&V[p[1]].b!==V[PAR[i-1][1]].b?'bk':'')+'" style="flex:'+n+'">'+p[0]+'</span>':'';}).join('');
-  let h='<section class="panel"><div class="panelhead"><h2>Names per '+uname+'</h2><span class="sp"></span><div class="seg">'+
+  let h='';
+  if(!store.hideStart){
+    h+='<section class="panel" id="startstrip"><div class="panelhead"><h2>Start here</h2><span class="hint">Interactive audit of rabbinic and academic theories on divine names in Tanakh, plus Hebrew word search in the reader.</span><span class="sp"></span><button class="btn" data-act="starthide">Hide</button></div><div class="startgrid">'+
+      '<a class="startcard" href="#claims?cl=c1&amp;co=c1"><b>Does ה׳ mean mercy and אלהים judgment?</b><span>Claim 1 tests the classical rule across all 13,604 divine names in Tanakh, beside 12 other claims.</span></a>'+
+      '<a class="startcard" href="#pairs"><b>Where Chronicles rewrites a name</b><span>Synoptic passages where Chronicles retells Samuel or Kings word for word, plus 15 twin passages.</span></a>'+
+      '<a class="startcard" href="#switches"><b>Why a passage switches names</b><span>Adjacent switches between ה׳ and אלהים, and how often a change of speaker explains them.</span></a>'+
+      '<a class="startcard" href="#phrases"><b>Same phrase, different name</b><span>Construct phrases like איש האלהים and ארון ברית ה׳ that lock onto one name or alternate.</span></a>'+
+      '<a class="startcard" href="#tester"><b>Test any Hebrew word or range</b><span>Tag any word, root, or passage across all 23,213 pesukim and compare name frequencies.</span></a>'+
+      '</div></section>';
+  }
+  h+='<section class="panel"><div class="panelhead"><h2>Names per '+uname+'</h2><span class="sp"></span><div class="seg">'+
     [['count','Count'],['rate','Per 100 words'],['share','Share of names']].map(x=>'<button data-act="measure" data-m="'+x[0]+'" aria-pressed="'+(m===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>'+
     '<p class="note">Read right to left, one bar per '+uname+'. Use the “Spoken by” chips to see the narrator alone, or only what the characters say. Click a bar to read it.</p>'+
     '<div class="chartwrap hscroll" dir="rtl"><div style="min-width:'+(cols.length>260?cols.length*4:0)+'px"><div class="chart">'+[0,.5,1].map(p=>'<div class="grid" style="bottom:'+(p*100)+'%"><span>'+fmt(max*p)+'</span></div>').join('')+
@@ -997,7 +1019,7 @@ function viewClaims(){
 /* ---------- READER */
 function renderReader(){const el=$('#reader');if(!V.length)return;const r=urange(S.focus);const A=V[r[0]],Z=V[r[1]];
   let h='<div class="rhead"><button class="btn" data-act="nav" data-d="-1" aria-label="Previous unit">→</button><div class="ttl">'+BOOK[A.b]+' '+heb(A.c)+', '+heb(A.v)+' – '+(Z.c!==A.c?heb(Z.c)+', ':'')+heb(Z.v)+(A.b>4?'':' <span style="color:var(--ink-2);font-size:13px">· פרשת '+PAR[A.par][0]+'</span>')+'</div><button class="btn" data-act="nav" data-d="1" aria-label="Next unit">←</button>'+
-    '<input type="text" id="rjump" class="rjump" dir="auto" placeholder="Jump: שמות ו ג" aria-label="Jump to pasuk (press / to focus)" data-tip="Type any book and pasuk (for example שמות ו ג, Ex 6:3, Isa 40) and press Enter. Press / to focus.">'+
+    '<input type="text" id="rjump" class="rjump" dir="auto" placeholder="Jump or search: שמות ו ג · ה׳" value="'+(S.search?esc(S.search.q):'')+'" aria-label="Jump to pasuk or search Hebrew (press / to focus)" data-tip="Type a reference (שמות ו ג, Ex 6:3) or Hebrew word/phrase (ה׳, אהיה אשר אהיה) and press Enter. Press / to focus.">'+
     '<div class="seg"><button data-act="nikud" aria-pressed="'+S.nikud+'">ניקוד</button><button data-act="taam" aria-pressed="'+S.taam+'">טעמים</button></div></div>';
   const needR=[];
   for(let vi=r[0];vi<=r[1];vi++)if(!V[vi].w){const s=shardOf(vi);if(!needR.includes(s))needR.push(s);}
@@ -1008,6 +1030,7 @@ function renderReader(){const el=$('#reader');if(!V.length)return;const r=urange
     Promise.all(needR.map(loadShard)).then(renderReader).catch(e=>{el.innerHTML=h+'<p class="empty err">Could not load pasuk ('+esc(e.message)+').</p>';});
     return;
   }
+  if(S.search)h+=rsearchHTML();
   h+='<div class="rtext'+(S.taam?' taam':'')+'">';let ch=null;
   for(let vi=r[0];vi<=r[1];vi++){const v=V[vi];if(v.ch!==ch){ch=v.ch;h+='<span class="chh">'+BOOK[v.b]+' פרק '+heb(v.c)+'</span>';}
     h+='<span class="vs'+(vi===S.focus?' foc':'')+'" id="rv'+vi+'"><span class="vn" data-act="verse" data-v="'+vi+'">'+heb(v.v)+'</span>'+wordsHTML(vi,0,undefined,{words:true,sel:true})+'</span>'+(v.end?'<span class="psm">{'+(v.end==='p'?'פ':'ס')+'}</span>'+(v.end==='p'?'<br>':''):'');}
@@ -1028,12 +1051,109 @@ function renderReader(){const el=$('#reader');if(!V.length)return;const r=urange
 function openVerse(vi,gi){const prev=S.focus;S.focus=vi;S.sel=gi===undefined?null:gi;S.word=null;S._scroll=true;
   if(S.view==='map'){const th=getMapTheme();document.querySelectorAll('#view canvas.pcan').forEach(can=>{const L=can._layout;if(!L)return;if((prev>=L.row.first&&prev<=L.row.end)||(vi>=L.row.first&&vi<=L.row.end))drawParCanvas(can,th);});}
   renderReader();}
+function normQueryToks(raw){
+  return String(raw||'').trim().replace(/[\u0591-\u05c7/]/g,'').split(/[\s\u05be]+/).filter(Boolean).map(tok=>{
+    const m=tok.match(/^([ובכלמשה]?)ה['׳״"]$/);
+    if(m)return m[1]+'יהוה';
+    if(/^יי['׳״"]?$/.test(tok))return 'יהוה';
+    return bare(tok);
+  }).filter(Boolean);
+}
+function searchHebrew(raw,wide){
+  const q=String(raw||'').trim(),toks=normQueryToks(q),m=toks.length;
+  if(!m)return {q,toks:[],hits:[],t1:0,t2:0,t3:0,wide:!!wide,coOnly:false,all:false,cur:0};
+  const lsets=toks.map(t=>new Set(L.map((l,i)=>i).filter(i=>L[i][1]===t)));
+  const isPl=(w,j)=>{const wb=bare(w[0]),t=toks[j];if(wb===t)return true;if(lsets[j].has(w[1]))return true;return t.length>=2&&wb.length>t.length&&wb.endsWith(t)&&/^[ובכלמשה]{1,2}$/.test(wb.slice(0,wb.length-t.length));};
+  const t1=[],t2=[],t3=[];
+  for(let vi=0;vi<V.length;vi++){
+    if(!wide&&!inC(vi))continue;
+    const ws=V[vi].w;if(!ws||!ws.length)continue;
+    const ex=[];
+    if(ws.length>=m){
+      for(let s=0;s<=ws.length-m;s++){
+        let ok=true;for(let j=0;j<m;j++)if(bare(ws[s+j][0])!==toks[j]){ok=false;break;}
+        if(ok)for(let j=0;j<m;j++)if(!ex.includes(s+j))ex.push(s+j);
+      }
+    }
+    if(ex.length){t1.push({v:vi,tier:1,idx:ex});continue;}
+    const pl=[];
+    if(ws.length>=m){
+      for(let s=0;s<=ws.length-m;s++){
+        let ok=true;for(let j=0;j<m;j++)if(!isPl(ws[s+j],j)){ok=false;break;}
+        if(ok)for(let j=0;j<m;j++)if(!pl.includes(s+j))pl.push(s+j);
+      }
+    }
+    if(pl.length){t2.push({v:vi,tier:2,idx:pl});continue;}
+    if(m>=2){
+      const allIdx=[];let ok=true;
+      for(let j=0;j<m;j++){
+        let found=false;
+        for(let k=0;k<ws.length;k++)if(isPl(ws[k],j)){found=true;if(!allIdx.includes(k))allIdx.push(k);}
+        if(!found){ok=false;break;}
+      }
+      if(ok){allIdx.sort((a,b)=>a-b);t3.push({v:vi,tier:3,idx:allIdx});}
+    }
+  }
+  const phrase=t1.concat(t2);
+  const hits=phrase.length?phrase:t3;
+  return {q,toks,hits,t1:t1.length,t2:t2.length,t3:t3.length,wide:!!wide,coOnly:!phrase.length&&t3.length>0,all:false,cur:0};
+}
+function searchSnippetHTML(hit){
+  const ws=V[hit.v].w;if(!ws)return '';
+  const set=new Set(hit.idx);
+  let a=Math.max(0,hit.idx[0]-5),b=Math.min(ws.length,hit.idx[hit.idx.length-1]+6);
+  if(hit.tier===3&&ws.length<=22){a=0;b=ws.length;}
+  let s=a>0?'… ':'';
+  for(let k=a;k<b;k++){
+    const tx=txt(ws[k][0]),sp=sep(ws[k]);
+    s+=(set.has(k)?'<mark style="background:var(--hl);color:inherit;border-radius:3px;padding:0 2px">'+tx+'</mark>':tx)+sp;
+  }
+  return s+(b<ws.length?' …':'');
+}
+function rsearchHTML(){
+  const sr=S.search;if(!sr)return '';
+  const n=sr.hits.length,lim=sr.all?n:80;
+  const scope=(sr.wide||S.corpus==='all')?'all Tanakh':CORPUS_HE[S.corpus];
+  let info=sr.loading?'Searching “'+esc(sr.q)+'”…':'<b>'+n+'</b> '+(n===1?'hit':'hits')+' for “'+esc(sr.q)+'” · <bdi dir="rtl">'+scope+'</bdi>'+(sr.coOnly?' · in same pasuk':'');
+  let h='<div class="rsearch" id="rsearch"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:'+(n||sr.loading?6:0)+'px"><span>'+info+'</span>';
+  if(!sr.loading&&S.corpus!=='all'&&!sr.wide)h+='<button class="link" data-act="searchwide">Search all Tanakh</button>';
+  if(!sr.loading&&n)h+='<button class="link" data-act="searchmap">Mark on map</button>';
+  h+='<span class="sp"></span><button class="link" data-act="searchclose" aria-label="Close search">Close</button></div>';
+  if(n){
+    h+=sr.hits.slice(0,lim).map((hit,i)=>'<div class="rsrow'+(i===sr.cur?' on':'')+'" data-act="searchhit" data-i="'+i+'"><span class="rf">'+ref(hit.v,1)+'</span><span class="he" dir="rtl">'+searchSnippetHTML(hit)+'</span></div>').join('');
+    if(!sr.all&&n>lim)h+='<div style="padding-top:6px"><button class="link" data-act="searchall">Show all '+n+'</button></div>';
+  }else if(!sr.loading){
+    h+='<div class="hint" style="padding-top:4px">No pesukim matched. Try fewer words or plain consonants.</div>';
+  }
+  return h+'</div>';
+}
+function runHebrewSearch(raw,wide){
+  const q=raw.trim(),need=(wide||S.corpus==='all')?[0,1,2,3]:corpusShards();
+  const finish=()=>{
+    const sr=searchHebrew(q,wide);S.search=sr;
+    const inp=$('#rjump');if(inp)inp.classList.remove('bad');
+    if(sr.hits.length){
+      const vi=sr.hits[0].v;
+      if(!inC(vi)){S.corpus='all';setCorpus();S.focus=vi;S.sel=null;S.word=null;S._scroll=true;render();}
+      else openVerse(vi);
+    }else renderReader();
+  };
+  if(need.every(s=>shardDone[s])){finish();return true;}
+  S.search={q,toks:normQueryToks(q),hits:[],t1:0,t2:0,t3:0,wide:!!wide,coOnly:false,all:false,cur:0,loading:true};
+  renderReader();
+  Promise.all(need.map(loadShard)).then(()=>{if(S.search&&S.search.q===q)finish();});
+  return true;
+}
 function jumpTo(raw){
   const inp=$('#rjump');if(!raw||!raw.trim())return false;
-  try{const r=parseRanges(raw.trim());if(!r.length)throw new Error('No pasuk matched');
-    const vi=r[0][0];if(!inC(vi)){S.corpus='all';setCorpus();S.focus=vi;S.sel=null;S.word=null;S._scroll=true;render();}else openVerse(vi);
+  const q=raw.trim();
+  try{const r=parseRanges(q);if(!r.length)throw new Error('No pasuk matched');
+    S.search=null;const vi=r[0][0];if(!inC(vi)){S.corpus='all';setCorpus();S.focus=vi;S.sel=null;S.word=null;S._scroll=true;render();}else openVerse(vi);
     return true;
-  }catch(err){if(inp){inp.classList.add('bad');inp.dataset.tip=err.message;tip.innerHTML='<bdi dir="auto">'+esc(err.message)+'</bdi>';tip.style.display='block';}return false;}
+  }catch(err){
+    if(/[א-ת]/.test(q)&&!/[0-9:]/.test(q)&&!err.message.includes('not a valid range')&&!err.message.includes('Half-verse'))return runHebrewSearch(q,false);
+    if(inp){inp.classList.add('bad');inp.dataset.tip=err.message;tip.innerHTML='<bdi dir="auto">'+esc(err.message)+'</bdi>';tip.style.display='block';}return false;
+  }
 }
 function buildOverridesPayload(){
   const overrides=[];
@@ -1129,6 +1249,13 @@ document.addEventListener('click',e=>{
     case 'savetag':readTagForm();store.tags=(store.tags||[]).filter(x=>x.name!==S.tag.name).concat([{name:S.tag.name,terms:S.tag.terms,ranges:S.tag.ranges,gran:S.tag.gran,expect:S.tag.expect}]);save();render();break;
     case 'showtag':{readTagForm();try{S.overlay={name:S.tag.name,set:tagSet(S.tag).set};const h=buildHash('map');if(S.view==='map')render();else location.hash=h;}catch(err){render();}break;}
     case 'testword':{S.tag={name:d.h,lem:[+d.n.split(' ')[0]],terms:'',ranges:'',gran:'pasuk',expect:S.tag.expect};const h=buildHash('tester');if(S.view==='tester')render();else location.hash=h;break;}
+    case 'starthide':store.hideStart=1;save();render();break;
+    case 'startshow':delete store.hideStart;save();$('#view').scrollTop=0;if(S.view==='map')render();else location.hash=buildHash('map');break;
+    case 'searchhit':{if(!S.search||!S.search.hits.length)break;const idx=+d.i;if(isNaN(idx)||!S.search.hits[idx])break;S.search.cur=idx;const vi=S.search.hits[idx].v;if(!inC(vi)){S.corpus='all';setCorpus();S.focus=vi;S.sel=null;S.word=null;S._scroll=true;render();}else openVerse(vi);break;}
+    case 'searchclose':S.search=null;renderReader();break;
+    case 'searchall':if(S.search){S.search.all=true;renderReader();}break;
+    case 'searchwide':if(S.search&&S.search.q)runHebrewSearch(S.search.q,true);break;
+    case 'searchmap':{if(!S.search||!S.search.hits.length)break;S.overlay={name:'Search: '+S.search.q,set:new Set(S.search.hits.map(x=>x.v))};const h=buildHash('map');if(S.view==='map')render();else location.hash=h;break;}
   }
 });
 document.addEventListener('change',e=>{
@@ -1144,6 +1271,7 @@ document.addEventListener('input',e=>{if(e.target.id==='rjump')e.target.classLis
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.target.id==='tw'||e.target.id==='tn')){readTagForm();render();}
   else if(e.key==='Enter'&&e.target.id==='rjump'){e.preventDefault();jumpTo(e.target.value);}
+  else if(e.key==='Escape'&&S.search){S.search=null;if(e.target.id==='rjump')e.target.blur();renderReader();}
   else if((e.key==='/'||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'))&&!['INPUT','TEXTAREA','SELECT'].includes((e.target&&e.target.tagName)||'')){
     const j=$('#rjump');if(j){e.preventDefault();j.focus();j.select();}}
 });

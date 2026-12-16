@@ -15,6 +15,17 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   await p.evaluate(() => window.WORDS_READY);
   console.log('wordsReady ms', Date.now() - t0);
   await p.waitForTimeout(400); await p.screenshot({ path: 's5_map.png' });
+const startOk = await p.evaluate(() => ({
+  hasStrip: !!document.querySelector('#startstrip'),
+  cards: document.querySelectorAll('#startstrip .startcard').length,
+}));
+if (!startOk.hasStrip || startOk.cards !== 5) throw new Error('Start strip failed: ' + JSON.stringify(startOk));
+await p.click('#startstrip [data-act="starthide"]');
+await p.waitForTimeout(150);
+if (await p.evaluate(() => !!document.querySelector('#startstrip'))) throw new Error('Start strip did not hide');
+await p.click('[data-act="startshow"]');
+await p.waitForTimeout(150);
+if (!(await p.evaluate(() => !!document.querySelector('#startstrip')))) throw new Error('Start strip did not re-open');
   const go = async h => { const t = Date.now(); await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(500); return Date.now() - t; };
   for (const h of ['switches', 'voices', 'revelations', 'britot', 'pairs', 'tester', 'claims']) { await go(h); }
   await go('revelations'); await p.screenshot({ path: 's5_rev.png' });
@@ -55,6 +66,14 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
     const revL = revInfo(REV.find(x => x.id === 'l21')); // Ezek 37:6 should be in god, not hum
     const ayCount = G.filter(g => fam(g) === 'AY').length;
     const aCount = G.filter(g => fam(g) === 'A').length;
+    // Test Hebrew search
+    const s1Ok = jumpTo('אהיה אשר אהיה');
+    const searchMatch1 = { ok: s1Ok, ref: V[S.focus] ? BOOK_EN[V[S.focus].b] + '.' + V[S.focus].c + '.' + V[S.focus].v : '', hits: S.search ? S.search.hits.length : 0, drawer: !!document.querySelector('#rsearch') };
+    const s2Ok = jumpTo('ארון ברית ה׳');
+    const searchMatch2 = { ok: s2Ok, hits: S.search ? S.search.hits.length : 0 };
+    const s3Ok = jumpTo('סנה משה');
+    const searchMatch3 = { ok: s3Ok, ref: V[S.focus] ? BOOK_EN[V[S.focus].b] + '.' + V[S.focus].c + '.' + V[S.focus].v : '', hits: S.search ? S.search.hits.length : 0, coOnly: !!(S.search && S.search.coOnly) };
+    S.search = null; renderReader();
     // Test Jump to pasuk
     const jumped = jumpTo('שמות ו ג');
     const jumpRef = V[S.focus] ? BOOK_EN[V[S.focus].b] + '.' + V[S.focus].c + '.' + V[S.focus].v : '';
@@ -63,13 +82,16 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
     const imported = importOverridesData({ overrides: [{ ref: 'Gen 18:3', i: 1, sc: 'U', s: 'C' }] });
     const exported = buildOverridesPayload();
     store.ov = {}; save(); G.forEach(g => { g.sc = g.sc0; g.s = g.s0; }); render();
-    return { ranges: r.length, selfCount, ezek37God: revL.god.length, ayCount, aCount, jumped, jumpRef, jumpHash, imported, exportedCount: exported.count, exportedRef: exported.overrides[0] && exported.overrides[0].ref };
+    return { ranges: r.length, selfCount, ezek37God: revL.god.length, ayCount, aCount, searchMatch1, searchMatch2, searchMatch3, jumped, jumpRef, jumpHash, imported, exportedCount: exported.count, exportedRef: exported.overrides[0] && exported.overrides[0].ref };
   });
   console.log('regression:', JSON.stringify(reg));
   if (reg.ranges !== 8) errs.push('Expected 8 parsed ranges, got ' + reg.ranges);
   if (reg.selfCount !== 225) errs.push('Expected 225 self-namings across Tanakh, got ' + reg.selfCount);
   if (reg.ezek37God === 0) errs.push('Expected Ezek 37 revelation to classify sc===P under god');
   if (reg.ayCount !== 306 || reg.aCount !== 139) errs.push('Expected AY=306 and A=139, got ' + reg.ayCount + '/' + reg.aCount);
+  if (!reg.searchMatch1.ok || reg.searchMatch1.ref !== 'Ex.3.14' || reg.searchMatch1.hits !== 1 || !reg.searchMatch1.drawer) errs.push('Search match 1 failed: ' + JSON.stringify(reg.searchMatch1));
+  if (!reg.searchMatch2.ok || reg.searchMatch2.hits !== 30) errs.push('Search match 2 failed: ' + JSON.stringify(reg.searchMatch2));
+  if (!reg.searchMatch3.ok || reg.searchMatch3.ref !== 'Ex.3.3' || reg.searchMatch3.hits !== 2 || !reg.searchMatch3.coOnly) errs.push('Search match 3 failed: ' + JSON.stringify(reg.searchMatch3));
   if (!reg.jumped || reg.jumpRef !== 'Ex.6.3' || !reg.jumpHash.includes('v=Ex.6.3')) errs.push('Jump/URL sync failed: ' + JSON.stringify(reg));
   if (reg.imported !== 1 || reg.exportedCount !== 1 || reg.exportedRef !== 'Gen 18:3') errs.push('Override export/import failed: ' + JSON.stringify(reg));
   // Test deep-link URL loading via hashchange
@@ -100,7 +122,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
     c8Tables: document.querySelectorAll('#claim-c8 table').length,
     c10Tables: document.querySelectorAll('#claim-c10 table').length,
     shownBefore: document.querySelectorAll('#claim-c1 .occ .row').length,
-    hasShowAll: !!document.querySelector('#claim-c1 [data-act="claimall"]')
+    hasShowAll: !!document.querySelector('#claim-c1 [data-act="claimall"]'),
+    c2Blind: ((document.querySelector('#claim-c2') || {}).innerText || '').includes('kappa 0.88'),
+    c10Blind: ((document.querySelector('#claim-c10') || {}).innerText || '').includes('kappa 0.91')
   }));
   await p.click('#claim-c1 [data-act="claimall"]');
   await p.waitForTimeout(200);
@@ -111,6 +135,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   if (clm.counts.c1 !== 1812 || clm.counts.c2 !== 100 || clm.counts.c3 !== 370 || clm.counts.c4 !== 348 || clm.counts.c5 !== 48 || clm.counts.c6 !== 194 || clm.counts.c10 !== 1233 || clm.counts.c11 !== 446) errs.push('Unexpected consolidated claim item counts: ' + JSON.stringify(clm.counts));
   if (clm.claimFocus !== 'c1' || !clm.c1Open || clm.c1Tables !== 2 || clm.c3Tables !== 2 || clm.c4Tables !== 2 || clm.c5Tables !== 2 || clm.c8Tables !== 2 || clm.c10Tables !== 2) errs.push('Legacy alias or multi-table rendering failed: ' + JSON.stringify(clm));
   if (clm.shownBefore !== 1000 || !clm.hasShowAll || clm.shownAfter !== 1812) errs.push('Show all >1,000 items failed: ' + JSON.stringify(clm));
+  if (!clm.c2Blind || !clm.c10Blind) errs.push('Missing blind second-reader kappa note in claims: ' + JSON.stringify(clm));
   // Test BHSA phrase-function syntax across all 39 books (vocative, direct objects, non-adjacent Subj, Ps 121:5, construct isolation)
   await p.evaluate(() => { location.hash = '#revelations'; });
   await p.waitForTimeout(300);

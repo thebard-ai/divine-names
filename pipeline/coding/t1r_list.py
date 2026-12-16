@@ -2,7 +2,8 @@
 """Claim 1 in נביאים אחרונים and כתובים: list every act (sacred name as subject of a non-speech verb) with the name blanked, in shuffled order."""
 import os; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PIPE = os.path.join(ROOT, 'pipeline')
 import json, random, re, sys
-d = json.load(open(os.path.join(ROOT, 'site', 'data.json'))); V = d['v']; G = d['g']; L = d['L']; BK = d['bk']; NL = d['nl']
+sys.path.insert(0, PIPE); import synoptic
+d = synoptic.load(); V = d['v']; G = d['g']; L = d['L']; BK = d['bk']; NL = d['nl']
 st = lambda t: re.sub('[^א-ת]', '', t)
 EXV = {'6680', '7121', '1696', '559'}
 def acts():

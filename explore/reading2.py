@@ -2,9 +2,10 @@
 """Reading 2, tested: which name owns divine anger and divine favour. Direct scan of the text (no syntax heuristic):
 a feeling-noun in construct right before a name (אף ה׳), or a feeling-verb with a name within two words after it or right before it."""
 import os; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PIPE = os.path.join(ROOT, 'pipeline')
-import json, collections, re
+import sys, json, collections, re
+sys.path.insert(0, PIPE); import synoptic
 def run():
-    d = json.load(open(os.path.join(ROOT, 'site', 'data.json'))); V = d['v']; G = d['g']; L = d['L']; NT = d['nt']
+    d = synoptic.load(); V = d['v']; G = d['g']; L = d['L']; NT = d['nt']
     YF = ('YHVH', 'YHVH_ELOHIM', 'YHVH_ELOHEI', 'YHVH_TZEVAOT')
     def fam(g):
         if g[4] == 'C': return 'C'
@@ -39,7 +40,7 @@ def run():
     return d, out
 if __name__ == '__main__':
     d, out = run(); V = d['v']; G = d['g']; NT = d['nt']
-    B = ['בר', 'שמ', 'ויק', 'במ', 'דב', 'יהו', 'שופ', 'שמא', 'שמב', 'מלא', 'מלב']
+    B = d['bk']
     st = lambda t: re.sub('[^א-ת]', '', t)
     for kind in ('anger', 'favour'):
         o = [x for x in out if x['kind'] == kind]

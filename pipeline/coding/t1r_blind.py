@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Blind check of claim 27: a random 150 of the 857 acts, the whole pasuk shown, the target name as ▢ and every other divine name as ◇, no book or reference."""
 import os; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PIPE = os.path.join(ROOT, 'pipeline')
-import json, random, re, collections
-d = json.load(open(os.path.join(ROOT, 'site', 'data.json'))); V = d['v']; G = d['g']; BK = d['bk']
+import sys, json, random, re, collections
+sys.path.insert(0, PIPE); import synoptic
+d = synoptic.load(); V = d['v']; G = d['g']; BK = d['bk']
 st = lambda t: re.sub('[^א-ת ]', '', t.replace('־', ' ')).strip()
 order = json.load(open(os.path.join(PIPE, 'coding', 't1r_order.json')))
 byv = collections.defaultdict(list); bykey = {}

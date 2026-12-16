@@ -2,7 +2,8 @@
 """Claim 13 in נביאים אחרונים and כתובים: every אני / אנכי with the pronoun blanked, for hand coding of who is speaking to whom."""
 import os; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PIPE = os.path.join(ROOT, 'pipeline')
 import json, re, sys
-d = json.load(open(os.path.join(ROOT, 'site', 'data.json'))); V = d['v']; L = d['L']; BK = d['bk']; NL = d['nl']
+sys.path.insert(0, PIPE); import synoptic
+d = synoptic.load(); V = d['v']; L = d['L']; BK = d['bk']; NL = d['nl']
 st = lambda t: re.sub('[^א-ת]', '', t)
 def rows():
     out = []
